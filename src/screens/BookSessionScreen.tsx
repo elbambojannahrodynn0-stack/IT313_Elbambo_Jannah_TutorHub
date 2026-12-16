@@ -10,6 +10,7 @@ import {
   Platform,
   ScrollView,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,13 +19,13 @@ import type {
   NativeStackScreenProps,
 } from '@react-navigation/native-stack';
 
-import { sessions } from '../data/sessions';
+import { useSessions } from '@/hooks/useSessions';
 
 import type {
   RootStackParamList,
-} from '../navigation/types';
+} from '@/navigation/types';
 
-import FormField from '../components/FormField';
+import FormField from '@/components/FormField';
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -37,31 +38,41 @@ export default function BookSessionScreen({
 }: Props) {
   const { sessionId } = route.params;
 
+  // Retrieve sessions through the custom hook.
+  const {
+    sessions,
+    loading,
+    error,
+  } = useSessions();
+
+  // Find the selected session.
   const session = sessions.find(
     (item) => item.id === sessionId,
   );
 
-  // Controlled form inputs
+  // Controlled form inputs.
   const [studentId, setStudentId] = useState('');
   const [topic, setTopic] = useState('');
 
-  // Validation errors
-  const [studentIdError, setStudentIdError] =
-    useState('');
-
+  // Validation errors.
+  const [studentIdError, setStudentIdError] = useState('');
   const [topicError, setTopicError] = useState('');
 
-  // Prevent duplicate submissions
+  // Prevent duplicate submissions.
   const [submitting, setSubmitting] = useState(false);
 
-  // Validate and submit form
+  // Validate and submit booking form.
   const handleSubmit = () => {
+    if (!session || submitting) {
+      return;
+    }
+
     let isValid = true;
 
     setStudentIdError('');
     setTopicError('');
 
-    // Student ID must contain exactly 10 digits
+    // Student ID must contain exactly 10 digits.
     if (!/^\d{10}$/.test(studentId.trim())) {
       setStudentIdError(
         'Student ID must be exactly 10 digits.',
@@ -70,7 +81,7 @@ export default function BookSessionScreen({
       isValid = false;
     }
 
-    // Topic must contain at least 5 characters
+    // Topic must contain at least 5 characters.
     if (topic.trim().length < 5) {
       setTopicError(
         'Topic must be at least 5 characters.',
@@ -79,18 +90,18 @@ export default function BookSessionScreen({
       isValid = false;
     }
 
-    // Stop submission when validation fails
+    // Stop submission if validation fails.
     if (!isValid) {
       return;
     }
 
     setSubmitting(true);
 
-    // Stage 1: Local confirmation only.
-    // Actual database booking will be implemented later.
+    // Local confirmation only.
+    // Database booking will be implemented in a later task.
     Alert.alert(
       'Booking Successful!',
-      `Your booking request for ${session?.subject ?? 'this session'} has been validated.`,
+      `Your booking request for ${session.subject} has been validated.`,
       [
         {
           text: 'OK',
@@ -106,10 +117,55 @@ export default function BookSessionScreen({
     );
   };
 
+  // Loading state.
+  if (loading && !session) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.centerContainer}>
+          <ActivityIndicator
+            size="large"
+            color="#191653"
+          />
+
+          <Text style={styles.description}>
+            Loading session information...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Error state.
+  if (error && !session) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.centerContainer}>
+          <Text style={styles.title}>
+            Unable to Load Session
+          </Text>
+
+          <Text style={styles.description}>
+            {error}
+          </Text>
+
+          <Pressable
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+          >
+            <Text style={styles.backButtonText}>
+              Go Back
+            </Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Session not found.
   if (!session) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.content}>
+        <View style={styles.centerContainer}>
           <Text style={styles.title}>
             Session Not Found
           </Text>
@@ -117,6 +173,15 @@ export default function BookSessionScreen({
           <Text style={styles.description}>
             The selected tutoring session could not be found.
           </Text>
+
+          <Pressable
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+          >
+            <Text style={styles.backButtonText}>
+              Go Back
+            </Text>
+          </Pressable>
         </View>
       </SafeAreaView>
     );
@@ -179,7 +244,10 @@ export default function BookSessionScreen({
             <FormField
               label="Student ID"
               value={studentId}
-              onChangeText={setStudentId}
+              onChangeText={(value) => {
+                setStudentId(value);
+                setStudentIdError('');
+              }}
               placeholder="Enter your 10-digit Student ID"
               error={studentIdError}
               keyboardType="number-pad"
@@ -188,7 +256,10 @@ export default function BookSessionScreen({
             <FormField
               label="What do you need help with?"
               value={topic}
-              onChangeText={setTopic}
+              onChangeText={(value) => {
+                setTopic(value);
+                setTopicError('');
+              }}
               placeholder="Describe the topic you need help with..."
               error={topicError}
               multiline
@@ -197,6 +268,7 @@ export default function BookSessionScreen({
             <Pressable
               onPress={handleSubmit}
               disabled={submitting}
+              accessibilityRole="button"
               style={({ pressed }) => [
                 styles.submitButton,
                 pressed && styles.buttonPressed,
@@ -204,7 +276,9 @@ export default function BookSessionScreen({
               ]}
             >
               <Text style={styles.submitButtonText}>
-                {submitting ? 'Submitting...' : 'Book Session'}
+                {submitting
+                  ? 'Submitting...'
+                  : 'Book Session'}
               </Text>
             </Pressable>
 
@@ -232,13 +306,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: 18,
     paddingBottom: 35,
-  },
-
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
   },
 
   sessionInfo: {
@@ -315,6 +382,13 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
 
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+
   title: {
     color: '#191653',
     fontSize: 20,
@@ -325,6 +399,20 @@ const styles = StyleSheet.create({
     color: '#64748B',
     fontSize: 13,
     textAlign: 'center',
-    marginTop: 8,
+    marginTop: 10,
+  },
+
+  backButton: {
+    backgroundColor: '#191653',
+    paddingHorizontal: 25,
+    paddingVertical: 12,
+    borderRadius: 10,
+    marginTop: 20,
+  },
+
+  backButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 });

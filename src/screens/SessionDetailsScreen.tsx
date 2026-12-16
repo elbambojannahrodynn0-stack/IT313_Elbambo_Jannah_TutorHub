@@ -1,11 +1,12 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
+  ActivityIndicator,
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,7 +15,7 @@ import type {
   NativeStackScreenProps,
 } from '@react-navigation/native-stack';
 
-import { sessions } from '@/data/sessions';
+import { useSessions } from '@/hooks/useSessions';
 
 import type {
   RootStackParamList,
@@ -31,11 +32,72 @@ export default function SessionDetailsScreen({
 }: Props) {
   const { sessionId } = route.params;
 
+  // Retrieve sessions through the custom hook.
+  const {
+    sessions,
+    loading,
+    error,
+  } = useSessions();
+
   // Find the selected session.
   const session = sessions.find(
     (item) => item.id === sessionId,
   );
 
+  // Update the navigation header with the subject.
+  useEffect(() => {
+    if (session) {
+      navigation.setOptions({
+        title: session.subject,
+      });
+    }
+  }, [navigation, session]);
+
+  // Loading state.
+  if (loading && !session) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.emptyContainer}>
+          <ActivityIndicator
+            size="large"
+            color="#191653"
+          />
+
+          <Text style={styles.description}>
+            Loading session details...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Error state.
+  if (error && !session) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyTitle}>
+            Unable to Load Session
+          </Text>
+
+          <Text style={styles.description}>
+            {error}
+          </Text>
+
+          <Pressable
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+          >
+            <Text style={styles.buttonText}>
+              Go Back
+            </Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Session not found.
   if (!session) {
     return (
       <SafeAreaView style={styles.container}>
@@ -64,6 +126,7 @@ export default function SessionDetailsScreen({
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
+
         {/* Subject icon */}
         <View
           style={[
@@ -145,6 +208,7 @@ export default function SessionDetailsScreen({
             Book Session
           </Text>
         </Pressable>
+
       </View>
     </SafeAreaView>
   );
@@ -250,6 +314,7 @@ const styles = StyleSheet.create({
     color: '#64748B',
     fontSize: 13,
     textAlign: 'center',
+    marginTop: 10,
   },
 
   backButton: {

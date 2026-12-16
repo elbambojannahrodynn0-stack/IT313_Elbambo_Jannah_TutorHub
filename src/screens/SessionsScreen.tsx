@@ -14,6 +14,7 @@ import {
   TextInput,
   Pressable,
   ScrollView,
+  ActivityIndicator,
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -34,7 +35,7 @@ import type {
 
 import SessionCard from '@/components/SessionCard';
 
-import { sessions } from '@/data/sessions';
+import { useSessions } from '@/hooks/useSessions';
 
 import type {
   TutorSession,
@@ -65,6 +66,14 @@ const categories: (Category | 'All')[] = [
 export default function SessionsScreen() {
   const navigation = useNavigation<SessionsNavigationProp>();
 
+  // Retrieve sessions using the custom hook.
+  const {
+    sessions,
+    loading,
+    error,
+    refetch,
+  } = useSessions();
+
   const [refreshing, setRefreshing] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -80,7 +89,7 @@ export default function SessionsScreen() {
         searchQuery,
         selectedCategory,
       ),
-    [searchQuery, selectedCategory],
+    [sessions, searchQuery, selectedCategory],
   );
 
   // Reset search and category filters.
@@ -89,14 +98,16 @@ export default function SessionsScreen() {
     setSelectedCategory('All');
   }, []);
 
-  // Temporary local refresh simulation.
-  const handleRefresh = useCallback(() => {
+  // Refresh sessions through the API hook.
+  const handleRefresh = useCallback(async () => {
     setRefreshing(true);
 
-    setTimeout(() => {
+    try {
+      await refetch();
+    } finally {
       setRefreshing(false);
-    }, 1000);
-  }, []);
+    }
+  }, [refetch]);
 
   // Open the selected session details.
   const renderSession = useCallback(
@@ -199,18 +210,59 @@ export default function SessionsScreen() {
     </View>
   );
 
-  // Empty search result.
-  const renderEmpty = () => (
-    <View style={styles.emptyContainer}>
-      <Text style={styles.emptyTitle}>
-        No Sessions Available
-      </Text>
+  // Loading state.
+  if (loading && sessions.length === 0) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="light-content" />
 
-      <Text style={styles.emptyMessage}>
-        No sessions match your search.
-      </Text>
-    </View>
-  );
+        <View style={styles.header}>
+          <Text style={styles.title}>TutorHub</Text>
+
+          <Text style={styles.subtitle}>
+            Find a peer tutor on campus.
+          </Text>
+        </View>
+
+        <View style={styles.centerContainer}>
+          <ActivityIndicator
+            size="large"
+            color="#191653"
+          />
+
+          <Text style={styles.statusText}>
+            Loading tutoring sessions...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Error state.
+  if (error && sessions.length === 0) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.centerContainer}>
+          <Text style={styles.errorTitle}>
+            Unable to Load Sessions
+          </Text>
+
+          <Text style={styles.statusText}>
+            {error}
+          </Text>
+
+          <Pressable
+            onPress={handleRefresh}
+            style={styles.retryButton}
+          >
+            <Text style={styles.retryButtonText}>
+              Try Again
+            </Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView
@@ -234,7 +286,17 @@ export default function SessionsScreen() {
         renderItem={renderSession}
         keyExtractor={(item) => item.id.toString()}
         ListHeaderComponent={renderHeader}
-        ListEmptyComponent={renderEmpty}
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyTitle}>
+              No Sessions Available
+            </Text>
+
+            <Text style={styles.emptyMessage}>
+              No sessions match your search.
+            </Text>
+          </View>
+        }
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         refreshing={refreshing}
@@ -375,5 +437,38 @@ const styles = StyleSheet.create({
     color: '#64748B',
     fontSize: 13,
     textAlign: 'center',
+  },
+
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 25,
+  },
+
+  statusText: {
+    color: '#64748B',
+    fontSize: 13,
+    textAlign: 'center',
+    marginTop: 12,
+  },
+
+  errorTitle: {
+    color: '#DC2626',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+
+  retryButton: {
+    backgroundColor: '#191653',
+    paddingHorizontal: 25,
+    paddingVertical: 12,
+    borderRadius: 10,
+    marginTop: 20,
+  },
+
+  retryButtonText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
   },
 });
