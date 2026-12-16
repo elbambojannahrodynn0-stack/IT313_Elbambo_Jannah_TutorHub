@@ -1,5 +1,9 @@
 
-import React, { useCallback, useState } from 'react';
+import React, {
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
 
 import {
   SafeAreaView,
@@ -9,25 +13,65 @@ import {
   StyleSheet,
   Alert,
   StatusBar,
+  TextInput,
+  Pressable,
+  ScrollView,
 } from 'react-native';
 
 import SessionCard from './src/components/SessionCard';
 import { sessions } from './src/data/sessions';
-import type { TutorSession } from './src/types/tutoring';
+
+import type {
+  TutorSession,
+  Category,
+} from './src/types/tutoring';
+
+import { filterSessions } from './src/utils/filterSessions';
+
+const categories: (Category | 'All')[] = [
+  'All',
+  'Programming',
+  'Math',
+  'Science',
+  'Languages',
+  'Business',
+];
 
 export default function App() {
   const [refreshing, setRefreshing] = useState(false);
 
+  // Search and category state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] =
+    useState<Category | 'All'>('All');
+
+  // Filter sessions using the search text and category
+  const filteredSessions = useMemo(
+    () =>
+      filterSessions(
+        sessions,
+        searchQuery,
+        selectedCategory,
+      ),
+    [searchQuery, selectedCategory],
+  );
+
+  // Clear both filters
+  const handleClear = () => {
+    setSearchQuery('');
+    setSelectedCategory('All');
+  };
+
+  // Pull-to-refresh simulation for local data
   const handleRefresh = useCallback(() => {
     setRefreshing(true);
 
-    // Temporary refresh simulation.
-    // Real server refetching will be implemented in Stage 3.
     setTimeout(() => {
       setRefreshing(false);
     }, 1000);
   }, []);
 
+  // Render individual session cards
   const renderSession = useCallback(
     ({ item }: { item: TutorSession }) => (
       <SessionCard
@@ -44,19 +88,90 @@ export default function App() {
     [],
   );
 
+  // List header: search input and category filters
   const renderHeader = () => (
     <View style={styles.listHeader}>
-      <Text style={styles.sectionTitle}>
-        Available Sessions
-      </Text>
+      <View style={styles.titleRow}>
+        <View>
+          <Text style={styles.sectionTitle}>
+            Available Sessions
+          </Text>
 
-      <Text style={styles.sessionCount}>
-        {sessions.length}{' '}
-        {sessions.length === 1 ? 'session' : 'sessions'} available
-      </Text>
+          <Text style={styles.sessionCount}>
+            {filteredSessions.length}{' '}
+            {filteredSessions.length === 1
+              ? 'session'
+              : 'sessions'}{' '}
+            found
+          </Text>
+        </View>
+
+        {(searchQuery !== '' ||
+          selectedCategory !== 'All') && (
+          <Pressable
+            onPress={handleClear}
+            style={styles.clearButton}
+          >
+            <Text style={styles.clearButtonText}>
+              Clear
+            </Text>
+          </Pressable>
+        )}
+      </View>
+
+      {/* Search input */}
+      <TextInput
+        style={styles.searchInput}
+        placeholder="Search subject or tutor..."
+        placeholderTextColor="#94A3B8"
+        value={searchQuery}
+        onChangeText={setSearchQuery}
+        autoCapitalize="none"
+        autoCorrect={false}
+        returnKeyType="search"
+        accessibilityLabel="Search sessions by subject or tutor"
+      />
+
+      {/* Category filter chips */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.categoryContainer}
+      >
+        {categories.map((category) => {
+          const isSelected =
+            selectedCategory === category;
+
+          return (
+            <Pressable
+              key={category}
+              onPress={() => setSelectedCategory(category)}
+              accessibilityRole="button"
+              accessibilityState={{
+                selected: isSelected,
+              }}
+              style={({ pressed }) => [
+                styles.categoryChip,
+                isSelected && styles.selectedChip,
+                pressed && styles.chipPressed,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.categoryText,
+                  isSelected && styles.selectedChipText,
+                ]}
+              >
+                {category}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
     </View>
   );
 
+  // Empty state
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
       <Text style={styles.emptyTitle}>
@@ -74,9 +189,7 @@ export default function App() {
       <StatusBar barStyle="light-content" />
 
       <View style={styles.header}>
-        <Text style={styles.title}>
-          TutorHub
-        </Text>
+        <Text style={styles.title}>TutorHub</Text>
 
         <Text style={styles.subtitle}>
           Find a peer tutor on campus.
@@ -84,7 +197,7 @@ export default function App() {
       </View>
 
       <FlatList<TutorSession>
-        data={sessions}
+        data={filteredSessions}
         renderItem={renderSession}
         keyExtractor={(item) => item.id.toString()}
         ListHeaderComponent={renderHeader}
@@ -93,6 +206,7 @@ export default function App() {
         showsVerticalScrollIndicator={false}
         refreshing={refreshing}
         onRefresh={handleRefresh}
+        keyboardShouldPersistTaps="handled"
       />
     </SafeAreaView>
   );
@@ -132,6 +246,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
 
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+
   sectionTitle: {
     color: '#172554',
     fontSize: 20,
@@ -142,6 +263,65 @@ const styles = StyleSheet.create({
     color: '#64748B',
     fontSize: 13,
     marginTop: 5,
+  },
+
+  searchInput: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 12,
+    paddingHorizontal: 15,
+    paddingVertical: 12,
+    fontSize: 14,
+    color: '#172554',
+    marginBottom: 14,
+  },
+
+  categoryContainer: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingBottom: 5,
+  },
+
+  categoryChip: {
+    paddingHorizontal: 15,
+    paddingVertical: 9,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+
+  selectedChip: {
+    backgroundColor: '#191653',
+    borderColor: '#191653',
+  },
+
+  categoryText: {
+    color: '#475569',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+
+  selectedChipText: {
+    color: '#FFFFFF',
+  },
+
+  chipPressed: {
+    opacity: 0.7,
+  },
+
+  clearButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    backgroundColor: '#E0E7FF',
+    borderRadius: 8,
+  },
+
+  clearButtonText: {
+    color: '#191653',
+    fontSize: 12,
+    fontWeight: 'bold',
   },
 
   emptyContainer: {
