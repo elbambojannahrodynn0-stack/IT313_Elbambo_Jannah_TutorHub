@@ -37,6 +37,8 @@ import SessionCard from '@/components/SessionCard';
 
 import { useSessions } from '@/hooks/useSessions';
 
+import { useFilterStore } from '@/store/useFilterStore';
+
 import type {
   TutorSession,
   Category,
@@ -66,7 +68,7 @@ const categories: (Category | 'All')[] = [
 export default function SessionsScreen() {
   const navigation = useNavigation<SessionsNavigationProp>();
 
-  // Retrieve sessions using the custom hook.
+  // Retrieve sessions through the custom hook.
   const {
     sessions,
     loading,
@@ -74,29 +76,45 @@ export default function SessionsScreen() {
     refetch,
   } = useSessions();
 
+  // Read search and category using Zustand selectors.
+  const searchQuery = useFilterStore(
+    (state) => state.searchText
+  );
+
+  const selectedCategory = useFilterStore(
+    (state) => state.category
+  );
+
+  // Zustand actions.
+  const setSearchQuery = useFilterStore(
+    (state) => state.setSearchText
+  );
+
+  const setSelectedCategory = useFilterStore(
+    (state) => state.setCategory
+  );
+
+  const clearFilters = useFilterStore(
+    (state) => state.clearFilters
+  );
+
   const [refreshing, setRefreshing] = useState(false);
 
-  const [searchQuery, setSearchQuery] = useState('');
-
-  const [selectedCategory, setSelectedCategory] =
-    useState<Category | 'All'>('All');
-
-  // Filter sessions based on search and category.
+  // Filter sessions using search and category.
   const filteredSessions = useMemo(
     () =>
       filterSessions(
         sessions,
         searchQuery,
-        selectedCategory,
+        selectedCategory
       ),
-    [sessions, searchQuery, selectedCategory],
+    [sessions, searchQuery, selectedCategory]
   );
 
-  // Reset search and category filters.
+  // Clear both search and category.
   const handleClear = useCallback(() => {
-    setSearchQuery('');
-    setSelectedCategory('All');
-  }, []);
+    clearFilters();
+  }, [clearFilters]);
 
   // Refresh sessions through the API hook.
   const handleRefresh = useCallback(async () => {
@@ -109,7 +127,7 @@ export default function SessionsScreen() {
     }
   }, [refetch]);
 
-  // Open the selected session details.
+  // Open selected session details.
   const renderSession = useCallback(
     ({ item }: { item: TutorSession }) => (
       <SessionCard
@@ -122,7 +140,7 @@ export default function SessionsScreen() {
         }
       />
     ),
-    [navigation],
+    [navigation]
   );
 
   // Search and category header.
@@ -217,7 +235,9 @@ export default function SessionsScreen() {
         <StatusBar barStyle="light-content" />
 
         <View style={styles.header}>
-          <Text style={styles.title}>TutorHub</Text>
+          <Text style={styles.title}>
+            TutorHub
+          </Text>
 
           <Text style={styles.subtitle}>
             Find a peer tutor on campus.
@@ -271,6 +291,7 @@ export default function SessionsScreen() {
     >
       <StatusBar barStyle="light-content" />
 
+      {/* TutorHub header */}
       <View style={styles.header}>
         <Text style={styles.title}>
           TutorHub
@@ -281,6 +302,7 @@ export default function SessionsScreen() {
         </Text>
       </View>
 
+      {/* Sessions list */}
       <FlatList<TutorSession>
         data={filteredSessions}
         renderItem={renderSession}

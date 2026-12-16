@@ -7,30 +7,22 @@ import type {
 export function filterSessions(
   sessions: TutorSession[],
   query: string,
-  category: Category | 'All',
+  category: Category | 'All'
 ): TutorSession[] {
   const normalizedQuery = query.trim().toLowerCase();
 
   return sessions.filter((session) => {
-    
-    const matchesSubject = session.subject
-      .toLowerCase()
-      .includes(normalizedQuery);
-
-    const matchesTutor = session.tutor
-      .toLowerCase()
-      .includes(normalizedQuery);
-
-  
+    // Search by subject or tutor.
     const matchesSearch =
-      normalizedQuery === '' ||
-      matchesSubject ||
-      matchesTutor;
+      session.subject.toLowerCase().includes(normalizedQuery) ||
+      session.tutor.toLowerCase().includes(normalizedQuery);
 
+    // Filter by selected category.
     const matchesCategory =
       category === 'All' ||
       session.category === category;
 
+    // Both conditions must match.
     return matchesSearch && matchesCategory;
   });
 }
