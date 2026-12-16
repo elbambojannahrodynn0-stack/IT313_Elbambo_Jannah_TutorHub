@@ -7,21 +7,18 @@ import {
 
 import { Ionicons } from '@expo/vector-icons';
 
-import SessionsScreen from '../screens/SessionsScreen';
-import MyBookingsScreen from '../screens/MyBookingsScreen';
-import ProfileScreen from '../screens/ProfileScreen';
+import SessionsScreen from '@/screens/SessionsScreen';
+import MyBookingsScreen from '@/screens/MyBookingsScreen';
+import ProfileScreen from '@/screens/ProfileScreen';
 
-import type { AppTabParamList } from './types';
+import type { AppTabParamList } from '@/navigation/types';
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
 
 export default function AppTabs() {
-  // There are no real bookings yet.
-  // Stage 4 will connect this to actual booking data.
-  const bookingCount = 0;
-
   return (
     <Tab.Navigator
+      initialRouteName="Sessions"
       screenOptions={({ route }) => ({
         headerStyle: {
           backgroundColor: '#191653',
@@ -34,7 +31,6 @@ export default function AppTabs() {
         },
 
         tabBarActiveTintColor: '#191653',
-
         tabBarInactiveTintColor: '#94A3B8',
 
         tabBarStyle: {
@@ -66,10 +62,14 @@ export default function AppTabs() {
                 : 'calendar-outline';
               break;
 
-            default:
+            case 'Profile':
               iconName = focused
                 ? 'person'
                 : 'person-outline';
+              break;
+
+            default:
+              iconName = 'ellipse-outline';
           }
 
           return (
@@ -96,10 +96,6 @@ export default function AppTabs() {
         component={MyBookingsScreen}
         options={{
           title: 'My Bookings',
-          tabBarBadge:
-            bookingCount > 0
-              ? bookingCount
-              : undefined,
         }}
       />
 

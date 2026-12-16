@@ -1,5 +1,5 @@
 
-import React, { useLayoutEffect } from 'react';
+import React from 'react';
 
 import {
   View,
@@ -10,11 +10,15 @@ import {
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type {
+  NativeStackScreenProps,
+} from '@react-navigation/native-stack';
 
-import { sessions } from '../data/sessions';
+import { sessions } from '@/data/sessions';
 
-import type { RootStackParamList } from '../navigation/types';
+import type {
+  RootStackParamList,
+} from '@/navigation/types';
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -27,27 +31,31 @@ export default function SessionDetailsScreen({
 }: Props) {
   const { sessionId } = route.params;
 
+  // Find the selected session.
   const session = sessions.find(
     (item) => item.id === sessionId,
   );
 
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      title: session?.subject ?? 'Session Details',
-    });
-  }, [navigation, session]);
-
   if (!session) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.content}>
-          <Text style={styles.title}>
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyTitle}>
             Session Not Found
           </Text>
 
           <Text style={styles.description}>
             The selected tutoring session could not be found.
           </Text>
+
+          <Pressable
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+          >
+            <Text style={styles.buttonText}>
+              Go Back
+            </Text>
+          </Pressable>
         </View>
       </SafeAreaView>
     );
@@ -56,6 +64,7 @@ export default function SessionDetailsScreen({
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
+        {/* Subject icon */}
         <View
           style={[
             styles.subjectIcon,
@@ -67,6 +76,7 @@ export default function SessionDetailsScreen({
           </Text>
         </View>
 
+        {/* Subject information */}
         <Text style={styles.subject}>
           {session.subject}
         </Text>
@@ -75,33 +85,50 @@ export default function SessionDetailsScreen({
           {session.category}
         </Text>
 
+        {/* Session details */}
         <View style={styles.infoCard}>
-          <Text style={styles.label}>Tutor</Text>
+          <Text style={styles.label}>
+            Tutor
+          </Text>
+
           <Text style={styles.value}>
             {session.tutor}
           </Text>
 
-          <Text style={styles.label}>Schedule</Text>
+          <Text style={styles.label}>
+            Schedule
+          </Text>
+
           <Text style={styles.value}>
             {session.day}, {session.start_time} – {session.end_time}
           </Text>
 
-          <Text style={styles.label}>Room</Text>
+          <Text style={styles.label}>
+            Room
+          </Text>
+
           <Text style={styles.value}>
             {session.room}
           </Text>
 
-          <Text style={styles.label}>Available Seats</Text>
+          <Text style={styles.label}>
+            Available Seats
+          </Text>
+
           <Text style={styles.value}>
             {session.seats}
           </Text>
 
-          <Text style={styles.label}>Description</Text>
+          <Text style={styles.label}>
+            Description
+          </Text>
+
           <Text style={styles.value}>
             {session.description}
           </Text>
         </View>
 
+        {/* Book session button */}
         <Pressable
           style={({ pressed }) => [
             styles.bookButton,
@@ -112,8 +139,9 @@ export default function SessionDetailsScreen({
               sessionId: session.id,
             })
           }
+          accessibilityRole="button"
         >
-          <Text style={styles.bookButtonText}>
+          <Text style={styles.buttonText}>
             Book Session
           </Text>
         </Pressable>
@@ -194,7 +222,7 @@ const styles = StyleSheet.create({
     marginTop: 25,
   },
 
-  bookButtonText: {
+  buttonText: {
     color: '#FFFFFF',
     fontSize: 15,
     fontWeight: 'bold',
@@ -204,15 +232,31 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
 
-  description: {
-    color: '#64748B',
-    textAlign: 'center',
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
   },
 
-  title: {
+  emptyTitle: {
     color: '#191653',
     fontSize: 20,
     fontWeight: 'bold',
+    marginBottom: 8,
+  },
+
+  description: {
+    color: '#64748B',
+    fontSize: 13,
     textAlign: 'center',
+  },
+
+  backButton: {
+    backgroundColor: '#191653',
+    paddingHorizontal: 25,
+    paddingVertical: 12,
+    borderRadius: 10,
+    marginTop: 20,
   },
 });

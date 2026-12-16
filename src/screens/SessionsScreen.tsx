@@ -10,7 +10,6 @@ import {
   Text,
   FlatList,
   StyleSheet,
-  Alert,
   StatusBar,
   TextInput,
   Pressable,
@@ -20,19 +19,39 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import SessionCard from '../components/SessionCard';
-import { sessions } from '../data/sessions';
+import type {
+  CompositeNavigationProp,
+} from '@react-navigation/native';
+
+import type {
+  BottomTabNavigationProp,
+} from '@react-navigation/bottom-tabs';
+
+import type {
+  NativeStackNavigationProp,
+} from '@react-navigation/native-stack';
+
+import SessionCard from '@/components/SessionCard';
+
+import { sessions } from '@/data/sessions';
 
 import type {
   TutorSession,
   Category,
-} from '../types/tutoring';
+} from '@/types/tutoring';
 
-import type { RootStackParamList } from '../navigation/types';
+import type {
+  AppTabParamList,
+  RootStackParamList,
+} from '@/navigation/types';
 
-import { filterSessions } from '../utils/filterSessions';
+import { filterSessions } from '@/utils/filterSessions';
+
+type SessionsNavigationProp = CompositeNavigationProp<
+  BottomTabNavigationProp<AppTabParamList, 'Sessions'>,
+  NativeStackNavigationProp<RootStackParamList>
+>;
 
 const categories: (Category | 'All')[] = [
   'All',
@@ -44,10 +63,7 @@ const categories: (Category | 'All')[] = [
 ];
 
 export default function SessionsScreen() {
-  const navigation =
-    useNavigation<
-      NativeStackNavigationProp<RootStackParamList>
-    >();
+  const navigation = useNavigation<SessionsNavigationProp>();
 
   const [refreshing, setRefreshing] = useState(false);
 
@@ -56,6 +72,7 @@ export default function SessionsScreen() {
   const [selectedCategory, setSelectedCategory] =
     useState<Category | 'All'>('All');
 
+  // Filter sessions based on search and category.
   const filteredSessions = useMemo(
     () =>
       filterSessions(
@@ -66,11 +83,13 @@ export default function SessionsScreen() {
     [searchQuery, selectedCategory],
   );
 
-  const handleClear = () => {
+  // Reset search and category filters.
+  const handleClear = useCallback(() => {
     setSearchQuery('');
     setSelectedCategory('All');
-  };
+  }, []);
 
+  // Temporary local refresh simulation.
   const handleRefresh = useCallback(() => {
     setRefreshing(true);
 
@@ -79,6 +98,7 @@ export default function SessionsScreen() {
     }, 1000);
   }, []);
 
+  // Open the selected session details.
   const renderSession = useCallback(
     ({ item }: { item: TutorSession }) => (
       <SessionCard
@@ -94,6 +114,7 @@ export default function SessionsScreen() {
     [navigation],
   );
 
+  // Search and category header.
   const renderHeader = () => (
     <View style={styles.listHeader}>
       <View style={styles.titleRow}>
@@ -111,11 +132,13 @@ export default function SessionsScreen() {
           </Text>
         </View>
 
-        {(searchQuery !== '' ||
+        {(searchQuery.trim() !== '' ||
           selectedCategory !== 'All') && (
           <Pressable
             onPress={handleClear}
             style={styles.clearButton}
+            accessibilityRole="button"
+            accessibilityLabel="Clear search and filters"
           >
             <Text style={styles.clearButtonText}>
               Clear
@@ -124,6 +147,7 @@ export default function SessionsScreen() {
         )}
       </View>
 
+      {/* Search input */}
       <TextInput
         style={styles.searchInput}
         placeholder="Search subject or tutor..."
@@ -136,6 +160,7 @@ export default function SessionsScreen() {
         accessibilityLabel="Search sessions by subject or tutor"
       />
 
+      {/* Category filters */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -148,9 +173,7 @@ export default function SessionsScreen() {
           return (
             <Pressable
               key={category}
-              onPress={() =>
-                setSelectedCategory(category)
-              }
+              onPress={() => setSelectedCategory(category)}
               accessibilityRole="button"
               accessibilityState={{
                 selected: isSelected,
@@ -176,6 +199,7 @@ export default function SessionsScreen() {
     </View>
   );
 
+  // Empty search result.
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
       <Text style={styles.emptyTitle}>

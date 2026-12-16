@@ -1,5 +1,6 @@
 
 import React from 'react';
+
 import {
   View,
   Text,
@@ -16,11 +17,11 @@ export default function MyBookingsScreen() {
           My Bookings
         </Text>
 
-        <Text style={styles.subtitle}>
+        <Text style={styles.description}>
           Your tutoring bookings will appear here.
         </Text>
 
-        <Text style={styles.empty}>
+        <Text style={styles.emptyMessage}>
           You have no bookings yet.
         </Text>
       </View>
@@ -36,27 +37,28 @@ const styles = StyleSheet.create({
 
   content: {
     flex: 1,
-    padding: 20,
-    alignItems: 'center',
     justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
   },
 
   title: {
     color: '#191653',
-    fontSize: 23,
+    fontSize: 20,
     fontWeight: 'bold',
     marginBottom: 8,
   },
 
-  subtitle: {
+  description: {
     color: '#64748B',
     fontSize: 13,
     textAlign: 'center',
+    marginBottom: 25,
   },
 
-  empty: {
+  emptyMessage: {
     color: '#94A3B8',
     fontSize: 13,
-    marginTop: 30,
+    textAlign: 'center',
   },
 });
