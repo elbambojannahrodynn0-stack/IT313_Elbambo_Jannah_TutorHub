@@ -46,12 +46,10 @@ import type {
 
 import { filterSessions } from '@/utils/filterSessions';
 
-
 type SessionsNavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<AppTabParamList, 'Sessions'>,
   NativeStackNavigationProp<RootStackParamList>
 >;
-
 
 const categories: (Category | 'All')[] = [
   'All',
@@ -71,10 +69,10 @@ export default function SessionsScreen() {
     error,
     refetch,
   } = useSessions();
+
   const {
     bookings,
   } = useBookings();
-
 
   const bookedSessionIds = useMemo(
     () => new Set(bookings.map((booking) => booking.session_id)),
@@ -82,23 +80,23 @@ export default function SessionsScreen() {
   );
 
   const searchQuery = useFilterStore(
-    (state) => state.searchText
+    (state) => state.searchText,
   );
 
   const selectedCategory = useFilterStore(
-    (state) => state.category
+    (state) => state.category,
   );
 
   const setSearchQuery = useFilterStore(
-    (state) => state.setSearchText
+    (state) => state.setSearchText,
   );
 
   const setSelectedCategory = useFilterStore(
-    (state) => state.setCategory
+    (state) => state.setCategory,
   );
 
   const clearFilters = useFilterStore(
-    (state) => state.clearFilters
+    (state) => state.clearFilters,
   );
 
   const [refreshing, setRefreshing] = useState(false);
@@ -108,7 +106,7 @@ export default function SessionsScreen() {
       filterSessions(
         sessions,
         searchQuery,
-        selectedCategory
+        selectedCategory,
       ),
     [sessions, searchQuery, selectedCategory],
   );
@@ -143,7 +141,6 @@ export default function SessionsScreen() {
     ),
     [navigation, bookedSessionIds],
   );
-
 
   const renderHeader = () => (
     <View style={styles.listHeader}>
@@ -227,7 +224,6 @@ export default function SessionsScreen() {
     </View>
   );
 
-
   if (loading && sessions.length === 0) {
     return (
       <SafeAreaView style={styles.container}>
@@ -298,7 +294,11 @@ export default function SessionsScreen() {
         data={filteredSessions}
         renderItem={renderSession}
         keyExtractor={(item) => item.id.toString()}
-        ListHeaderComponent={renderHeader}
+
+        // Pass the header as an element instead of a component function.
+        // This helps preserve the TextInput when the search results update.
+        ListHeaderComponent={renderHeader()}
+
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyTitle}>
