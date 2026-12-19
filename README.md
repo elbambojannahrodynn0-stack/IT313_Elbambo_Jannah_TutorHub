@@ -211,10 +211,11 @@ Use Expo Go if the project's native dependencies support it, or use the appropri
 
 A dedicated test account may be provided to the instructor to explore the application's authentication and booking features.
 
-- Email: [INSERT DEDICATED DEMO ACCOUNT EMAIL]
-- Password: [PROVIDE DEMO CREDENTIALS SECURELY]
+Email: [INSERT DEDICATED DEMO ACCOUNT EMAIL]
 
-Do not publish personal account credentials, API keys, or access tokens in the repository.
+Password: Provided securely to the instructor.
+
+Demo account credentials should not be published in this public repository. Do not include personal account credentials, API keys, or access tokens.
 
 ## 12. Automated Testing and TypeScript Verification
 
@@ -253,19 +254,23 @@ The updated implementation was checked using TypeScript and the automated test s
 
 TutorHub uses Expo Application Services (EAS) to generate Android application builds.
 
-To create a preview APK, run:
+Latest Android Preview APK:
 
-```bash
+[Download or install TutorHub Preview APK](https://expo.dev/accounts/rodynn/projects/tutorhub/builds/eec8f56b-0d20-44c9-b4b2-b866c6017f4f)
+
+Build Information:
+
+Platform: Android
+
+Build Profile: Preview
+
+Build Status: Successfully completed
+
+Latest Commit: 9d78571
+
+To generate a new preview APK, run:
+
 npx eas-cli@latest build --platform android --profile preview
-```
-
-### Latest Preview Build
-
-- Build platform: Android
-- Build profile: Preview
-- EAS build link: [INSERT THE LATEST SUCCESSFUL BUILD LINK]
-
-The generated APK can be downloaded and installed on a compatible Android device or emulator.
 
 ## 15. Project Structure
 
