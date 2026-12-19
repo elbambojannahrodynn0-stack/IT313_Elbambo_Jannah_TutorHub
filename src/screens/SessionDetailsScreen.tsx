@@ -209,20 +209,12 @@ export default function SessionDetailsScreen({
     }
   }
 
-  // Schedule a notification 15 minutes before the session.
+  // Schedule a local notification for testing.
   async function handleRemindMe() {
     if (!session || !booking) {
       Alert.alert(
         'Booking Required',
         'Please book this tutoring session before setting a reminder.',
-      );
-      return;
-    }
-
-    if (reminderId) {
-      Alert.alert(
-        'Reminder Already Set',
-        'A reminder has already been scheduled for this session.',
       );
       return;
     }
@@ -237,7 +229,7 @@ export default function SessionDetailsScreen({
 
       Alert.alert(
         'Reminder Set',
-        `TutorHub will remind you 15 minutes before your ${session.subject} session.`,
+        `TutorHub will notify you in 5 seconds about your ${session.subject} session.`,
       );
     } catch (error) {
       const message =
@@ -252,13 +244,15 @@ export default function SessionDetailsScreen({
     }
   }
 
-  // Cancel the scheduled reminder.
+  // Cancel the scheduled reminder when the button is tapped again.
   async function handleCancelReminder() {
     if (!reminderId) {
       return;
     }
 
     try {
+      setSettingReminder(true);
+
       await cancelSessionReminder(reminderId);
 
       setReminderId(null);
@@ -274,6 +268,17 @@ export default function SessionDetailsScreen({
           : 'Unable to cancel the reminder. Please try again.';
 
       Alert.alert('Cancellation Failed', message);
+    } finally {
+      setSettingReminder(false);
+    }
+  }
+
+  // Handle both scheduling and cancellation with the same button.
+  async function handleReminderButton() {
+    if (reminderId) {
+      await handleCancelReminder();
+    } else {
+      await handleRemindMe();
     }
   }
 
@@ -394,45 +399,34 @@ export default function SessionDetailsScreen({
         )}
 
         {booking && !alreadyCheckedIn && (
-          <>
-            <Pressable
-              style={({ pressed }) => [
-                styles.reminderButton,
-                pressed && styles.buttonPressed,
-                settingReminder && styles.disabledButton,
-              ]}
-              onPress={() => {
-                void handleRemindMe();
-              }}
-              disabled={settingReminder || !!reminderId}
-              accessibilityRole="button"
-            >
-              {settingReminder ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.buttonText}>
-                  {reminderId ? 'Reminder Set' : 'Remind Me'}
-                </Text>
-              )}
-            </Pressable>
-
-            {reminderId && (
-              <Pressable
-                style={({ pressed }) => [
-                  styles.cancelReminderButton,
-                  pressed && styles.buttonPressed,
+          <Pressable
+            style={({ pressed }) => [
+              styles.reminderButton,
+              reminderId && styles.cancelReminderButton,
+              pressed && styles.buttonPressed,
+              settingReminder && styles.disabledButton,
+            ]}
+            onPress={() => {
+              void handleReminderButton();
+            }}
+            disabled={settingReminder}
+            accessibilityRole="button"
+          >
+            {settingReminder ? (
+              <ActivityIndicator
+                color={reminderId ? '#B91C1C' : '#FFFFFF'}
+              />
+            ) : (
+              <Text
+                style={[
+                  styles.buttonText,
+                  reminderId && styles.cancelReminderText,
                 ]}
-                onPress={() => {
-                  void handleCancelReminder();
-                }}
-                accessibilityRole="button"
               >
-                <Text style={styles.cancelReminderText}>
-                  Cancel Reminder
-                </Text>
-              </Pressable>
+                {reminderId ? 'Cancel Reminder' : 'Remind Me'}
+              </Text>
             )}
-          </>
+          </Pressable>
         )}
 
         {booking && (
@@ -570,10 +564,6 @@ const styles = StyleSheet.create({
 
   cancelReminderButton: {
     backgroundColor: '#FEE2E2',
-    padding: 13,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginTop: 10,
   },
 
   cancelReminderText: {

@@ -6,7 +6,7 @@ import type {
   TutorSession,
 } from '@/types/tutoring';
 
-const REMINDER_MINUTES_BEFORE = 15;
+const REMINDER_DELAY_SECONDS = 5;
 
 type ReminderSession = Pick<
   TutorSession,
@@ -22,7 +22,6 @@ const DAY_INDEX: Record<Day, number> = {
   Sat: 6,
 };
 
-// Request notification permission.
 export async function requestNotificationPermission(): Promise<boolean> {
   const currentPermission =
     await Notifications.getPermissionsAsync();
@@ -37,57 +36,6 @@ export async function requestNotificationPermission(): Promise<boolean> {
   return requestedPermission.granted;
 }
 
-// Calculate the next reminder date.
-function getReminderDate(session: ReminderSession): Date {
-  const now = new Date();
-
-  const [hours, minutes] = session.start_time
-    .split(':')
-    .map(Number);
-
-  if (
-    !Number.isInteger(hours) ||
-    !Number.isInteger(minutes) ||
-    hours < 0 ||
-    hours > 23 ||
-    minutes < 0 ||
-    minutes > 59
-  ) {
-    throw new Error(
-      'The tutoring session has an invalid start time.',
-    );
-  }
-
-  const targetDay = DAY_INDEX[session.day];
-
-  const daysUntilSession =
-    (targetDay - now.getDay() + 7) % 7;
-
-  const sessionDate = new Date(now);
-
-  sessionDate.setDate(
-    now.getDate() + daysUntilSession,
-  );
-
-  sessionDate.setHours(hours, minutes, 0, 0);
-
-  const reminderDate = new Date(sessionDate);
-
-  reminderDate.setMinutes(
-    sessionDate.getMinutes() - REMINDER_MINUTES_BEFORE,
-  );
-
-  // If the reminder time has passed, use the next week.
-  if (reminderDate.getTime() <= now.getTime()) {
-    reminderDate.setDate(
-      reminderDate.getDate() + 7,
-    );
-  }
-
-  return reminderDate;
-}
-
-// Schedule a notification 15 minutes before the session.
 export async function scheduleSessionReminder(
   session: ReminderSession,
 ): Promise<string> {
@@ -100,13 +48,11 @@ export async function scheduleSessionReminder(
     );
   }
 
-  const reminderDate = getReminderDate(session);
-
   const notificationId =
     await Notifications.scheduleNotificationAsync({
       content: {
         title: `Upcoming Tutoring: ${session.subject}`,
-        body: `Your session starts in 15 minutes. Room: ${session.room}.`,
+        body: `Your tutoring session is coming up. Room: ${session.room}.`,
         sound: true,
         data: {
           subject: session.subject,
@@ -114,22 +60,21 @@ export async function scheduleSessionReminder(
         },
       },
       trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DATE,
-        date: reminderDate,
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: REMINDER_DELAY_SECONDS,
+        repeats: false,
       },
     });
 
   return notificationId;
 }
 
-// Get all currently scheduled notifications.
 export async function getScheduledReminders(): Promise<
   Notifications.NotificationRequest[]
 > {
   return await Notifications.getAllScheduledNotificationsAsync();
 }
 
-// Cancel a scheduled reminder.
 export async function cancelSessionReminder(
   notificationId: string,
 ): Promise<void> {
