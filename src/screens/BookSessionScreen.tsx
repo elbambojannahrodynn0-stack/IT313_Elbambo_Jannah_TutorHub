@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 
 import {
@@ -20,6 +19,10 @@ import type {
 } from '@react-navigation/native-stack';
 
 import { useSessions } from '@/hooks/useSessions';
+import { useBookings } from '@/hooks/useBookings';
+import { useAuth } from '@/context/AuthContext';
+
+import { hasConflict } from '@/utils/hasConflict';
 
 import type {
   RootStackParamList,
@@ -38,32 +41,81 @@ export default function BookSessionScreen({
 }: Props) {
   const { sessionId } = route.params;
 
-  // Retrieve sessions through the custom hook.
   const {
     sessions,
-    loading,
-    error,
+    loading: sessionsLoading,
+    error: sessionsError,
   } = useSessions();
 
-  // Find the selected session.
+  const { user } = useAuth();
+
+  const {
+    bookings,
+    loading: bookingsLoading,
+    error: bookingsError,
+    isError: bookingsIsError,
+    createBooking,
+    isCreating,
+  } = useBookings();
+
   const session = sessions.find(
     (item) => item.id === sessionId,
   );
 
-  // Controlled form inputs.
   const [studentId, setStudentId] = useState('');
   const [topic, setTopic] = useState('');
 
-  // Validation errors.
   const [studentIdError, setStudentIdError] = useState('');
   const [topicError, setTopicError] = useState('');
 
-  // Prevent duplicate submissions.
   const [submitting, setSubmitting] = useState(false);
 
-  // Validate and submit booking form.
+  // Returns the conflicting session or null.
+  const scheduleConflict = session
+    ? hasConflict(session, bookings)
+    : null;
+
+  // Save the booking after validation and conflict confirmation.
+  const submitBooking = async () => {
+    if (!session || submitting || isCreating) {
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      await createBooking({
+        sessionId: session.id,
+        studentId: studentId.trim(),
+        topic: topic.trim(),
+      });
+
+      Alert.alert(
+        'Booking Successful!',
+        `You have successfully booked ${session.subject}.`,
+        [
+          {
+            text: 'OK',
+            onPress: () => navigation.goBack(),
+          },
+        ],
+        { cancelable: false },
+      );
+    } catch (bookingError) {
+      const message =
+        bookingError instanceof Error
+          ? bookingError.message
+          : 'Something went wrong. Please try again.';
+
+      Alert.alert('Booking Failed', message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Validate the form and handle a possible schedule conflict.
   const handleSubmit = () => {
-    if (!session || submitting) {
+    if (!session || submitting || isCreating) {
       return;
     }
 
@@ -72,7 +124,6 @@ export default function BookSessionScreen({
     setStudentIdError('');
     setTopicError('');
 
-    // Student ID must contain exactly 10 digits.
     if (!/^\d{10}$/.test(studentId.trim())) {
       setStudentIdError(
         'Student ID must be exactly 10 digits.',
@@ -81,7 +132,6 @@ export default function BookSessionScreen({
       isValid = false;
     }
 
-    // Topic must contain at least 5 characters.
     if (topic.trim().length < 5) {
       setTopicError(
         'Topic must be at least 5 characters.',
@@ -90,35 +140,65 @@ export default function BookSessionScreen({
       isValid = false;
     }
 
-    // Stop submission if validation fails.
     if (!isValid) {
       return;
     }
 
-    setSubmitting(true);
+    if (!user) {
+      Alert.alert(
+        'Login Required',
+        'Please log in before booking a tutoring session.',
+      );
+      return;
+    }
 
-    // Local confirmation only.
-    // Database booking will be implemented in a later task.
-    Alert.alert(
-      'Booking Successful!',
-      `Your booking request for ${session.subject} has been validated.`,
-      [
-        {
-          text: 'OK',
-          onPress: () => {
-            setSubmitting(false);
-            navigation.goBack();
+    if (bookingsLoading) {
+      Alert.alert(
+        'Please Wait',
+        'Your existing bookings are still loading. Please try again.',
+      );
+      return;
+    }
+
+    if (bookingsIsError) {
+      Alert.alert(
+        'Unable to Check Bookings',
+        bookingsError ??
+          'Your existing bookings could not be loaded. Please try again.',
+      );
+      return;
+    }
+
+    // F21: Ask the student whether they want to continue.
+    if (scheduleConflict) {
+      Alert.alert(
+        'Schedule Conflict Detected',
+        `This session overlaps with your existing booking: ${
+          scheduleConflict.subject
+        } (${scheduleConflict.day}, ${
+          scheduleConflict.start_time
+        } - ${scheduleConflict.end_time}).\n\nDo you still want to book this session?`,
+        [
+          {
+            text: 'Choose Another Session',
+            style: 'cancel',
           },
-        },
-      ],
-      {
-        cancelable: false,
-      },
-    );
+          {
+            text: 'Book Anyway',
+            onPress: () => {
+              void submitBooking();
+            },
+          },
+        ],
+      );
+
+      return;
+    }
+
+    void submitBooking();
   };
 
-  // Loading state.
-  if (loading && !session) {
+  if (sessionsLoading && !session) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.centerContainer}>
@@ -135,8 +215,7 @@ export default function BookSessionScreen({
     );
   }
 
-  // Error state.
-  if (error && !session) {
+  if (sessionsError && !session) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.centerContainer}>
@@ -145,7 +224,7 @@ export default function BookSessionScreen({
           </Text>
 
           <Text style={styles.description}>
-            {error}
+            {sessionsError}
           </Text>
 
           <Pressable
@@ -161,7 +240,6 @@ export default function BookSessionScreen({
     );
   }
 
-  // Session not found.
   if (!session) {
     return (
       <SafeAreaView style={styles.container}>
@@ -208,7 +286,6 @@ export default function BookSessionScreen({
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Session information */}
           <View style={styles.sessionInfo}>
             <Text style={styles.sessionInfoTitle}>
               Session Information
@@ -227,7 +304,7 @@ export default function BookSessionScreen({
             </Text>
 
             <Text style={styles.infoText}>
-              Schedule: {session.day}, {session.start_time} – {session.end_time}
+              Schedule: {session.day}, {session.start_time} - {session.end_time}
             </Text>
 
             <Text style={styles.infoText}>
@@ -235,7 +312,55 @@ export default function BookSessionScreen({
             </Text>
           </View>
 
-          {/* Booking form */}
+          {/* F21: Schedule conflict feedback */}
+          {bookingsLoading ? (
+            <View style={styles.checkingContainer}>
+              <ActivityIndicator
+                size="small"
+                color="#191653"
+              />
+
+              <Text style={styles.checkingText}>
+                Checking your existing bookings...
+              </Text>
+            </View>
+          ) : bookingsIsError ? (
+            <View style={styles.conflictWarning}>
+              <Text style={styles.warningTitle}>
+                Unable to Check Schedule
+              </Text>
+
+              <Text style={styles.warningText}>
+                {bookingsError ??
+                  'Your existing bookings could not be loaded. Please try again.'}
+              </Text>
+            </View>
+          ) : scheduleConflict ? (
+            <View style={styles.conflictWarning}>
+              <Text style={styles.warningTitle}>
+                Schedule Conflict Detected
+              </Text>
+
+              <Text style={styles.warningText}>
+                This session overlaps with your existing booking:
+                {' '}
+                {scheduleConflict.subject}
+                {' '}({scheduleConflict.day},{' '}
+                {scheduleConflict.start_time} - {scheduleConflict.end_time}).
+              </Text>
+
+              <Text style={styles.warningHint}>
+                You may choose another session or continue by selecting Book Anyway.
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.availableNotice}>
+              <Text style={styles.availableText}>
+                No schedule conflict detected.
+              </Text>
+            </View>
+          )}
+
           <View style={styles.form}>
             <Text style={styles.formTitle}>
               Booking Details
@@ -267,19 +392,33 @@ export default function BookSessionScreen({
 
             <Pressable
               onPress={handleSubmit}
-              disabled={submitting}
+              disabled={
+                submitting ||
+                isCreating ||
+                bookingsLoading ||
+                bookingsIsError
+              }
               accessibilityRole="button"
               style={({ pressed }) => [
                 styles.submitButton,
                 pressed && styles.buttonPressed,
-                submitting && styles.buttonDisabled,
+                (
+                  submitting ||
+                  isCreating ||
+                  bookingsLoading ||
+                  bookingsIsError
+                ) && styles.buttonDisabled,
               ]}
             >
-              <Text style={styles.submitButtonText}>
-                {submitting
-                  ? 'Submitting...'
-                  : 'Book Session'}
-              </Text>
+              {submitting || isCreating ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.submitButtonText}>
+                  {scheduleConflict
+                    ? 'Book Anyway'
+                    : 'Book Session'}
+                </Text>
+              )}
             </Pressable>
 
             <Text style={styles.note}>
@@ -314,7 +453,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 12,
     padding: 15,
-    marginBottom: 22,
+    marginBottom: 16,
   },
 
   sessionInfoTitle: {
@@ -335,6 +474,66 @@ const styles = StyleSheet.create({
     color: '#92400E',
     fontSize: 12,
     marginTop: 5,
+  },
+
+  checkingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#E0E7FF',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 16,
+    gap: 8,
+  },
+
+  checkingText: {
+    color: '#3730A3',
+    fontSize: 12,
+  },
+
+  conflictWarning: {
+    backgroundColor: '#FEE2E2',
+    borderColor: '#FECACA',
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 13,
+    marginBottom: 16,
+  },
+
+  warningTitle: {
+    color: '#991B1B',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginBottom: 5,
+  },
+
+  warningText: {
+    color: '#991B1B',
+    fontSize: 12,
+    lineHeight: 18,
+  },
+
+  warningHint: {
+    color: '#991B1B',
+    fontSize: 11,
+    lineHeight: 17,
+    marginTop: 8,
+  },
+
+  availableNotice: {
+    backgroundColor: '#DCFCE7',
+    borderColor: '#BBF7D0',
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 16,
+  },
+
+  availableText: {
+    color: '#166534',
+    fontSize: 12,
+    fontWeight: '600',
   },
 
   form: {
@@ -359,6 +558,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 5,
+    minHeight: 50,
   },
 
   submitButtonText: {
@@ -372,7 +572,7 @@ const styles = StyleSheet.create({
   },
 
   buttonDisabled: {
-    opacity: 0.6,
+    opacity: 0.5,
   },
 
   note: {
