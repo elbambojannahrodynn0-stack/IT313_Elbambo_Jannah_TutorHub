@@ -209,13 +209,11 @@ Use Expo Go if the project's native dependencies support it, or use the appropri
 
 ## 11. Demo Account
 
-A dedicated test account may be provided to the instructor to explore the application's authentication and booking features.
+Instructors can register their own accounts through the TutorHub registration screen to explore the application's authentication, tutoring session browsing, and booking features.
 
-Email: [INSERT DEDICATED DEMO ACCOUNT EMAIL]
+No pre-created demo account credentials are required. Account registration is available directly within the application.
 
-Password: Provided securely to the instructor.
-
-Demo account credentials should not be published in this public repository. Do not include personal account credentials, API keys, or access tokens.
+For security, no personal account credentials, passwords, API keys, or access tokens are published in this repository.
 
 ## 12. Automated Testing and TypeScript Verification
 
