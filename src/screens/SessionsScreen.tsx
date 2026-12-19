@@ -14,28 +14,23 @@ import {
   TextInput,
   Pressable,
   ScrollView,
-  ActivityIndicator,
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useNavigation } from '@react-navigation/native';
 
-import type {
-  CompositeNavigationProp,
-} from '@react-navigation/native';
+import type { CompositeNavigationProp } from '@react-navigation/native';
 
-import type {
-  BottomTabNavigationProp,
-} from '@react-navigation/bottom-tabs';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 
-import type {
-  NativeStackNavigationProp,
-} from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import SessionCard from '@/components/SessionCard';
+import StatusView from '@/components/StatusView';
 
 import { useSessions } from '@/hooks/useSessions';
+import { useBookings } from '@/hooks/useBookings';
 
 import { useFilterStore } from '@/store/useFilterStore';
 
@@ -51,10 +46,12 @@ import type {
 
 import { filterSessions } from '@/utils/filterSessions';
 
+
 type SessionsNavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<AppTabParamList, 'Sessions'>,
   NativeStackNavigationProp<RootStackParamList>
 >;
+
 
 const categories: (Category | 'All')[] = [
   'All',
@@ -68,15 +65,22 @@ const categories: (Category | 'All')[] = [
 export default function SessionsScreen() {
   const navigation = useNavigation<SessionsNavigationProp>();
 
-  // Retrieve sessions through the custom hook.
   const {
     sessions,
     loading,
     error,
     refetch,
   } = useSessions();
+  const {
+    bookings,
+  } = useBookings();
 
-  // Read search and category using Zustand selectors.
+
+  const bookedSessionIds = useMemo(
+    () => new Set(bookings.map((booking) => booking.session_id)),
+    [bookings],
+  );
+
   const searchQuery = useFilterStore(
     (state) => state.searchText
   );
@@ -85,7 +89,6 @@ export default function SessionsScreen() {
     (state) => state.category
   );
 
-  // Zustand actions.
   const setSearchQuery = useFilterStore(
     (state) => state.setSearchText
   );
@@ -100,7 +103,6 @@ export default function SessionsScreen() {
 
   const [refreshing, setRefreshing] = useState(false);
 
-  // Filter sessions using search and category.
   const filteredSessions = useMemo(
     () =>
       filterSessions(
@@ -108,31 +110,30 @@ export default function SessionsScreen() {
         searchQuery,
         selectedCategory
       ),
-    [sessions, searchQuery, selectedCategory]
+    [sessions, searchQuery, selectedCategory],
   );
 
-  // Clear both search and category.
   const handleClear = useCallback(() => {
     clearFilters();
   }, [clearFilters]);
 
-  // Refresh sessions through the API hook.
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
 
     try {
-      await refetch();
+      await Promise.all([
+        refetch(),
+      ]);
     } finally {
       setRefreshing(false);
     }
   }, [refetch]);
 
-  // Open selected session details.
   const renderSession = useCallback(
     ({ item }: { item: TutorSession }) => (
       <SessionCard
         session={item}
-        booked={false}
+        booked={bookedSessionIds.has(item.id)}
         onPress={() =>
           navigation.navigate('SessionDetails', {
             sessionId: item.id,
@@ -140,10 +141,10 @@ export default function SessionsScreen() {
         }
       />
     ),
-    [navigation]
+    [navigation, bookedSessionIds],
   );
 
-  // Search and category header.
+
   const renderHeader = () => (
     <View style={styles.listHeader}>
       <View style={styles.titleRow}>
@@ -176,7 +177,6 @@ export default function SessionsScreen() {
         )}
       </View>
 
-      {/* Search input */}
       <TextInput
         style={styles.searchInput}
         placeholder="Search subject or tutor..."
@@ -189,7 +189,6 @@ export default function SessionsScreen() {
         accessibilityLabel="Search sessions by subject or tutor"
       />
 
-      {/* Category filters */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -228,7 +227,7 @@ export default function SessionsScreen() {
     </View>
   );
 
-  // Loading state.
+
   if (loading && sessions.length === 0) {
     return (
       <SafeAreaView style={styles.container}>
@@ -244,42 +243,36 @@ export default function SessionsScreen() {
           </Text>
         </View>
 
-        <View style={styles.centerContainer}>
-          <ActivityIndicator
-            size="large"
-            color="#191653"
-          />
-
-          <Text style={styles.statusText}>
-            Loading tutoring sessions...
-          </Text>
-        </View>
+        <StatusView
+          type="loading"
+          message="Loading tutoring sessions..."
+        />
       </SafeAreaView>
     );
   }
 
-  // Error state.
   if (error && sessions.length === 0) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.centerContainer}>
-          <Text style={styles.errorTitle}>
-            Unable to Load Sessions
+        <StatusBar barStyle="light-content" />
+
+        <View style={styles.header}>
+          <Text style={styles.title}>
+            TutorHub
           </Text>
 
-          <Text style={styles.statusText}>
-            {error}
+          <Text style={styles.subtitle}>
+            Find a peer tutor on campus.
           </Text>
-
-          <Pressable
-            onPress={handleRefresh}
-            style={styles.retryButton}
-          >
-            <Text style={styles.retryButtonText}>
-              Try Again
-            </Text>
-          </Pressable>
         </View>
+
+        <StatusView
+          type="error"
+          message={error}
+          onRetry={() => {
+            void handleRefresh();
+          }}
+        />
       </SafeAreaView>
     );
   }
@@ -291,7 +284,6 @@ export default function SessionsScreen() {
     >
       <StatusBar barStyle="light-content" />
 
-      {/* TutorHub header */}
       <View style={styles.header}>
         <Text style={styles.title}>
           TutorHub
@@ -302,7 +294,6 @@ export default function SessionsScreen() {
         </Text>
       </View>
 
-      {/* Sessions list */}
       <FlatList<TutorSession>
         data={filteredSessions}
         renderItem={renderSession}
@@ -459,38 +450,5 @@ const styles = StyleSheet.create({
     color: '#64748B',
     fontSize: 13,
     textAlign: 'center',
-  },
-
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 25,
-  },
-
-  statusText: {
-    color: '#64748B',
-    fontSize: 13,
-    textAlign: 'center',
-    marginTop: 12,
-  },
-
-  errorTitle: {
-    color: '#DC2626',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-
-  retryButton: {
-    backgroundColor: '#191653',
-    paddingHorizontal: 25,
-    paddingVertical: 12,
-    borderRadius: 10,
-    marginTop: 20,
-  },
-
-  retryButtonText: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
   },
 });

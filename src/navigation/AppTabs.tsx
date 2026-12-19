@@ -1,24 +1,32 @@
-
 import React from 'react';
 
 import {
   createBottomTabNavigator,
 } from '@react-navigation/bottom-tabs';
 
-import { Ionicons } from '@expo/vector-icons';
+import {
+  Ionicons,
+} from '@expo/vector-icons';
 
 import SessionsScreen from '@/screens/SessionsScreen';
 import MyBookingsScreen from '@/screens/MyBookingsScreen';
 import ProfileScreen from '@/screens/ProfileScreen';
 
-import type { AppTabParamList } from '@/navigation/types';
+import { useBookings } from '@/hooks/useBookings';
+
+import type {
+  AppTabParamList,
+} from '@/navigation/types';
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
 
 export default function AppTabs() {
+  const { bookings } = useBookings();
+
+  const bookingCount = bookings.length;
+
   return (
     <Tab.Navigator
-      initialRouteName="Sessions"
       screenOptions={({ route }) => ({
         headerStyle: {
           backgroundColor: '#191653',
@@ -36,9 +44,9 @@ export default function AppTabs() {
         tabBarStyle: {
           backgroundColor: '#FFFFFF',
           borderTopColor: '#E2E8F0',
-          height: 65,
-          paddingBottom: 8,
-          paddingTop: 6,
+          height: 62,
+          paddingBottom: 7,
+          paddingTop: 7,
         },
 
         tabBarLabelStyle: {
@@ -47,29 +55,26 @@ export default function AppTabs() {
         },
 
         tabBarIcon: ({ color, size, focused }) => {
-          let iconName: keyof typeof Ionicons.glyphMap;
+          let iconName:
+            | 'calendar'
+            | 'calendar-outline'
+            | 'book'
+            | 'book-outline'
+            | 'person'
+            | 'person-outline' = 'calendar-outline';
 
-          switch (route.name) {
-            case 'Sessions':
-              iconName = focused
-                ? 'book'
-                : 'book-outline';
-              break;
-
-            case 'MyBookings':
-              iconName = focused
-                ? 'calendar'
-                : 'calendar-outline';
-              break;
-
-            case 'Profile':
-              iconName = focused
-                ? 'person'
-                : 'person-outline';
-              break;
-
-            default:
-              iconName = 'ellipse-outline';
+          if (route.name === 'Sessions') {
+            iconName = focused
+              ? 'calendar'
+              : 'calendar-outline';
+          } else if (route.name === 'MyBookings') {
+            iconName = focused
+              ? 'book'
+              : 'book-outline';
+          } else if (route.name === 'Profile') {
+            iconName = focused
+              ? 'person'
+              : 'person-outline';
           }
 
           return (
@@ -87,7 +92,7 @@ export default function AppTabs() {
         component={SessionsScreen}
         options={{
           title: 'Sessions',
-          headerShown: false,
+          tabBarLabel: 'Sessions',
         }}
       />
 
@@ -96,6 +101,11 @@ export default function AppTabs() {
         component={MyBookingsScreen}
         options={{
           title: 'My Bookings',
+          tabBarLabel: 'My Bookings',
+          tabBarBadge:
+            bookingCount > 0
+              ? bookingCount
+              : undefined,
         }}
       />
 
@@ -104,6 +114,7 @@ export default function AppTabs() {
         component={ProfileScreen}
         options={{
           title: 'Profile',
+          tabBarLabel: 'Profile',
         }}
       />
     </Tab.Navigator>

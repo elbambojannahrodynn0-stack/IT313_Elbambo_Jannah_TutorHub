@@ -5,6 +5,11 @@ export type AppTabParamList = {
   Profile: undefined;
 };
 
+export type AuthStackParamList = {
+  Login: undefined;
+  Register: undefined;
+};
+
 export type RootStackParamList = {
   AppTabs: undefined;
 
