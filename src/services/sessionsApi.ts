@@ -1,17 +1,23 @@
 
-import { sessions } from '@/data/sessions';
+import { supabase } from '@/services/supabase';
 import type { TutorSession } from '@/types/tutoring';
 
 export async function getSessions(): Promise<TutorSession[]> {
-  try {
-    return sessions;
-  } catch (error) {
+  const { data, error } = await supabase
+    .from('sessions')
+    .select('*')
+    .order('id', { ascending: true })
+    .returns<TutorSession[]>();
+
+  if (error) {
     console.error('Failed to retrieve sessions:', error);
 
     throw new Error(
       'Unable to load tutoring sessions. Please try again.',
     );
   }
+
+  return data;
 }
 
 export async function getSessionById(

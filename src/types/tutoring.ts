@@ -30,6 +30,17 @@ export type TutorSession = {
   color: string;
 };
 
+export type BookingSession = {
+  id: number;
+  subject: string;
+  tutor: string;
+  category: Category;
+  day: Day;
+  start_time: string;
+  end_time: string;
+  room: string;
+};
+
 export type Booking = {
   id: number;
   user_id: string;
@@ -38,4 +49,5 @@ export type Booking = {
   topic: string;
   checked_in: boolean;
   created_at: string;
+  session?: BookingSession | null;
 };
