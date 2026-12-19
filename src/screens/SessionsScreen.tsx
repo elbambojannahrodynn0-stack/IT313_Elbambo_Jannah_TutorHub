@@ -45,6 +45,7 @@ import type {
 } from '@/navigation/types';
 
 import { filterSessions } from '@/utils/filterSessions';
+import { hasConflict } from '@/utils/hasConflict';
 
 type SessionsNavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<AppTabParamList, 'Sessions'>,
@@ -74,9 +75,23 @@ export default function SessionsScreen() {
     bookings,
   } = useBookings();
 
+  // Identify sessions that the student has already booked.
   const bookedSessionIds = useMemo(
     () => new Set(bookings.map((booking) => booking.session_id)),
     [bookings],
+  );
+
+  // Identify sessions that overlap with another existing booking.
+  const conflictingSessionIds = useMemo(
+    () =>
+      new Set(
+        sessions
+          .filter(
+            (session) => hasConflict(session, bookings) !== null,
+          )
+          .map((session) => session.id),
+      ),
+    [sessions, bookings],
   );
 
   const searchQuery = useFilterStore(
@@ -132,6 +147,7 @@ export default function SessionsScreen() {
       <SessionCard
         session={item}
         booked={bookedSessionIds.has(item.id)}
+        conflict={conflictingSessionIds.has(item.id)}
         onPress={() =>
           navigation.navigate('SessionDetails', {
             sessionId: item.id,
@@ -139,7 +155,11 @@ export default function SessionsScreen() {
         }
       />
     ),
-    [navigation, bookedSessionIds],
+    [
+      navigation,
+      bookedSessionIds,
+      conflictingSessionIds,
+    ],
   );
 
   const renderHeader = () => (
@@ -295,8 +315,7 @@ export default function SessionsScreen() {
         renderItem={renderSession}
         keyExtractor={(item) => item.id.toString()}
 
-        // Pass the header as an element instead of a component function.
-        // This helps preserve the TextInput when the search results update.
+        // Render the header as an element to preserve search input focus.
         ListHeaderComponent={renderHeader()}
 
         ListEmptyComponent={

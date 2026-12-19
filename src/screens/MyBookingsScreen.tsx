@@ -1,5 +1,7 @@
+
 import React, {
   useCallback,
+  useMemo,
   useState,
 } from 'react';
 
@@ -7,7 +9,7 @@ import {
   View,
   Text,
   StyleSheet,
-  FlatList,
+  SectionList,
   ActivityIndicator,
   Pressable,
   RefreshControl,
@@ -20,7 +22,31 @@ import { useBookings } from '@/hooks/useBookings';
 
 import type {
   Booking,
+  Day,
 } from '@/types/tutoring';
+
+type BookingSection = {
+  title: string;
+  data: Booking[];
+};
+
+const DAY_ORDER: Day[] = [
+  'Mon',
+  'Tue',
+  'Wed',
+  'Thu',
+  'Fri',
+  'Sat',
+];
+
+const DAY_LABELS: Record<Day, string> = {
+  Mon: 'Monday',
+  Tue: 'Tuesday',
+  Wed: 'Wednesday',
+  Thu: 'Thursday',
+  Fri: 'Friday',
+  Sat: 'Saturday',
+};
 
 export default function MyBookingsScreen() {
   const {
@@ -35,7 +61,40 @@ export default function MyBookingsScreen() {
 
   const [refreshing, setRefreshing] = useState(false);
 
-  // Refresh the bookings from Supabase.
+  // Group bookings by weekday and arrange them in weekday order.
+  const sections = useMemo<BookingSection[]>(() => {
+    const groupedBookings = new Map<string, Booking[]>();
+
+    bookings.forEach((booking) => {
+      const day = booking.session?.day ?? 'Unavailable';
+
+      const existingBookings = groupedBookings.get(day) ?? [];
+
+      groupedBookings.set(day, [
+        ...existingBookings,
+        booking,
+      ]);
+    });
+
+    const orderedSections: BookingSection[] = DAY_ORDER
+      .filter((day) => groupedBookings.has(day))
+      .map((day) => ({
+        title: DAY_LABELS[day],
+        data: groupedBookings.get(day) ?? [],
+      }));
+
+    // Keep bookings with unavailable session information visible.
+    if (groupedBookings.has('Unavailable')) {
+      orderedSections.push({
+        title: 'Day Unavailable',
+        data: groupedBookings.get('Unavailable') ?? [],
+      });
+    }
+
+    return orderedSections;
+  }, [bookings]);
+
+  // Refresh bookings from Supabase.
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
 
@@ -82,7 +141,7 @@ export default function MyBookingsScreen() {
     [cancelBooking],
   );
 
-  // Show a loading indicator while bookings are retrieved.
+  // Display a loading indicator while bookings are retrieved.
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
@@ -100,7 +159,7 @@ export default function MyBookingsScreen() {
     );
   }
 
-  // Show an error message and Retry button if loading fails.
+  // Display an error message and Retry button if loading fails.
   if (isError) {
     return (
       <SafeAreaView style={styles.container}>
@@ -217,15 +276,30 @@ export default function MyBookingsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <FlatList
-        data={bookings}
+      <SectionList<Booking>
+        sections={sections}
         renderItem={renderBooking}
         keyExtractor={(item) => item.id.toString()}
+        renderSectionHeader={({ section }) => (
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionHeaderText}>
+              {section.title}
+            </Text>
+
+            <Text style={styles.sectionCount}>
+              {section.data.length}{' '}
+              {section.data.length === 1
+                ? 'Booking'
+                : 'Bookings'}
+            </Text>
+          </View>
+        )}
         contentContainerStyle={[
           styles.listContent,
           bookings.length === 0 && styles.emptyListContent,
         ]}
         showsVerticalScrollIndicator={false}
+        stickySectionHeadersEnabled={false}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -319,6 +393,29 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
     marginTop: 18,
+  },
+
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#E8EAF5',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 9,
+    marginBottom: 12,
+  },
+
+  sectionHeaderText: {
+    color: '#191653',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+
+  sectionCount: {
+    color: '#64748B',
+    fontSize: 11,
+    fontWeight: '600',
   },
 
   bookingCard: {

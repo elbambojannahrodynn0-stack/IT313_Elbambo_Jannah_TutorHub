@@ -13,6 +13,7 @@ import type { TutorSession } from '../types/tutoring';
 type SessionCardProps = {
   session: TutorSession;
   booked: boolean;
+  conflict?: boolean;
   onPress: () => void;
 };
 
@@ -28,6 +29,7 @@ function formatTime(time: string): string {
 const SessionCard = React.memo(function SessionCard({
   session,
   booked,
+  conflict = false,
   onPress,
 }: SessionCardProps) {
   const schedule = `${session.day}, ${formatTime(
@@ -65,11 +67,26 @@ const SessionCard = React.memo(function SessionCard({
           </Text>
         </View>
 
-        {booked && (
-          <View style={styles.bookedBadge}>
-            <Text style={styles.bookedText}>Booked</Text>
-          </View>
-        )}
+        <View style={styles.badgeContainer}>
+          {booked && (
+            <View style={styles.bookedBadge}>
+              <Text style={styles.bookedText}>
+                Booked
+              </Text>
+            </View>
+          )}
+
+          {conflict && (
+            <View
+              style={styles.conflictBadge}
+              accessibilityLabel="Schedule conflict"
+            >
+              <Text style={styles.conflictText}>
+                Conflict
+              </Text>
+            </View>
+          )}
+        </View>
       </View>
 
       <Text
@@ -153,6 +170,11 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
 
+  badgeContainer: {
+    alignItems: 'flex-end',
+    gap: 5,
+  },
+
   bookedBadge: {
     backgroundColor: '#DBEAFE',
     paddingHorizontal: 9,
@@ -162,6 +184,19 @@ const styles = StyleSheet.create({
 
   bookedText: {
     color: '#1D4ED8',
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
+
+  conflictBadge: {
+    backgroundColor: '#FEE2E2',
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 12,
+  },
+
+  conflictText: {
+    color: '#B91C1C',
     fontSize: 10,
     fontWeight: 'bold',
   },
