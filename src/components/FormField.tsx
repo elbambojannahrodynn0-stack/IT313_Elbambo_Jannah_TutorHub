@@ -20,6 +20,7 @@ type FormFieldProps = {
   error?: string;
   keyboardType?: KeyboardTypeOptions;
   multiline?: boolean;
+  secureTextEntry?: boolean;
 };
 
 export default function FormField({
@@ -30,6 +31,7 @@ export default function FormField({
   error,
   keyboardType = 'default',
   multiline = false,
+  secureTextEntry = false,
 }: FormFieldProps) {
   return (
     <View style={styles.container}>
@@ -49,8 +51,10 @@ export default function FormField({
         placeholderTextColor="#94A3B8"
         keyboardType={keyboardType}
         multiline={multiline}
+        secureTextEntry={secureTextEntry}
         textAlignVertical={multiline ? 'top' : 'center'}
         autoCapitalize="none"
+        autoCorrect={false}
       />
 
       {error ? (

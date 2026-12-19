@@ -25,7 +25,7 @@ function formatTime(time: string): string {
   return `${displayHour}:${String(minutes).padStart(2, '0')} ${period}`;
 }
 
-export default function SessionCard({
+const SessionCard = React.memo(function SessionCard({
   session,
   booked,
   onPress,
@@ -80,7 +80,11 @@ export default function SessionCard({
       </Text>
     </Pressable>
   );
-}
+});
+
+SessionCard.displayName = 'SessionCard';
+
+export default SessionCard;
 
 const styles = StyleSheet.create({
   card: {
