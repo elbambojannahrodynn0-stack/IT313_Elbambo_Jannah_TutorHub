@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 
 import {
@@ -11,6 +12,8 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
+
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -70,7 +73,7 @@ export default function BookSessionScreen({
 
   const [submitting, setSubmitting] = useState(false);
 
-  // Returns the conflicting session or null.
+  // Detect an existing overlapping booking.
   const scheduleConflict = session
     ? hasConflict(session, bookings)
     : null;
@@ -204,7 +207,7 @@ export default function BookSessionScreen({
         <View style={styles.centerContainer}>
           <ActivityIndicator
             size="large"
-            color="#191653"
+            color="#7867E8"
           />
 
           <Text style={styles.description}>
@@ -219,6 +222,12 @@ export default function BookSessionScreen({
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.centerContainer}>
+          <MaterialCommunityIcons
+            name="alert-circle-outline"
+            size={48}
+            color="#7867E8"
+          />
+
           <Text style={styles.title}>
             Unable to Load Session
           </Text>
@@ -244,6 +253,12 @@ export default function BookSessionScreen({
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.centerContainer}>
+          <MaterialCommunityIcons
+            name="book-search-outline"
+            size={48}
+            color="#7867E8"
+          />
+
           <Text style={styles.title}>
             Session Not Found
           </Text>
@@ -286,38 +301,92 @@ export default function BookSessionScreen({
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.sessionInfo}>
-            <Text style={styles.sessionInfoTitle}>
-              Session Information
+          {/* Booking introduction */}
+          <View style={styles.intro}>
+            <View style={styles.introIcon}>
+              <MaterialCommunityIcons
+                name="calendar-check-outline"
+                size={30}
+                color="#6554D9"
+              />
+            </View>
+
+            <Text style={styles.introTitle}>
+              Book Your Session
             </Text>
+
+            <Text style={styles.introSubtitle}>
+              Complete the details below to reserve your tutoring session.
+            </Text>
+          </View>
+
+          {/* Selected Session Information */}
+          <View style={styles.sessionInfo}>
+            <View style={styles.sectionHeading}>
+              <MaterialCommunityIcons
+                name="book-open-page-variant-outline"
+                size={20}
+                color="#6554D9"
+              />
+
+              <Text style={styles.sessionInfoTitle}>
+                Selected Session
+              </Text>
+            </View>
 
             <Text style={styles.subject}>
               {session.subject}
             </Text>
 
-            <Text style={styles.infoText}>
-              Category: {session.category}
-            </Text>
+            <View style={styles.categoryBadge}>
+              <Text style={styles.categoryText}>
+                {session.category}
+              </Text>
+            </View>
 
-            <Text style={styles.infoText}>
-              Tutor: {session.tutor}
-            </Text>
+            <View style={styles.infoRow}>
+              <MaterialCommunityIcons
+                name="account-outline"
+                size={18}
+                color="#77739A"
+              />
 
-            <Text style={styles.infoText}>
-              Schedule: {session.day}, {session.start_time} - {session.end_time}
-            </Text>
+              <Text style={styles.infoText}>
+                {session.tutor}
+              </Text>
+            </View>
 
-            <Text style={styles.infoText}>
-              Room: {session.room}
-            </Text>
+            <View style={styles.infoRow}>
+              <MaterialCommunityIcons
+                name="calendar-clock-outline"
+                size={18}
+                color="#77739A"
+              />
+
+              <Text style={styles.infoText}>
+                {session.day}, {session.start_time} - {session.end_time}
+              </Text>
+            </View>
+
+            <View style={styles.infoRow}>
+              <MaterialCommunityIcons
+                name="map-marker-outline"
+                size={18}
+                color="#77739A"
+              />
+
+              <Text style={styles.infoText}>
+                {session.room}
+              </Text>
+            </View>
           </View>
 
-          {/* F21: Schedule conflict feedback */}
+          {/* Schedule Conflict Feedback */}
           {bookingsLoading ? (
             <View style={styles.checkingContainer}>
               <ActivityIndicator
                 size="small"
-                color="#191653"
+                color="#6554D9"
               />
 
               <Text style={styles.checkingText}>
@@ -326,44 +395,79 @@ export default function BookSessionScreen({
             </View>
           ) : bookingsIsError ? (
             <View style={styles.conflictWarning}>
-              <Text style={styles.warningTitle}>
-                Unable to Check Schedule
-              </Text>
+              <MaterialCommunityIcons
+                name="alert-circle-outline"
+                size={22}
+                color="#B45353"
+              />
 
-              <Text style={styles.warningText}>
-                {bookingsError ??
-                  'Your existing bookings could not be loaded. Please try again.'}
-              </Text>
+              <View style={styles.noticeContent}>
+                <Text style={styles.warningTitle}>
+                  Unable to Check Schedule
+                </Text>
+
+                <Text style={styles.warningText}>
+                  {bookingsError ??
+                    'Your existing bookings could not be loaded. Please try again.'}
+                </Text>
+              </View>
             </View>
           ) : scheduleConflict ? (
             <View style={styles.conflictWarning}>
-              <Text style={styles.warningTitle}>
-                Schedule Conflict Detected
-              </Text>
+              <MaterialCommunityIcons
+                name="alert-circle-outline"
+                size={22}
+                color="#B45353"
+              />
 
-              <Text style={styles.warningText}>
-                This session overlaps with your existing booking:
-                {' '}
-                {scheduleConflict.subject}
-                {' '}({scheduleConflict.day},{' '}
-                {scheduleConflict.start_time} - {scheduleConflict.end_time}).
-              </Text>
+              <View style={styles.noticeContent}>
+                <Text style={styles.warningTitle}>
+                  Schedule Conflict Detected
+                </Text>
 
-              <Text style={styles.warningHint}>
-                You may choose another session or continue by selecting Book Anyway.
-              </Text>
+                <Text style={styles.warningText}>
+                  This session overlaps with your existing booking:
+                  {' '}
+                  {scheduleConflict.subject}
+                  {' '}({scheduleConflict.day},{' '}
+                  {scheduleConflict.start_time} - {scheduleConflict.end_time}).
+                </Text>
+
+                <Text style={styles.warningHint}>
+                  You may choose another session or continue by selecting Book Anyway.
+                </Text>
+              </View>
             </View>
           ) : (
             <View style={styles.availableNotice}>
+              <MaterialCommunityIcons
+                name="check-circle-outline"
+                size={20}
+                color="#24734D"
+              />
+
               <Text style={styles.availableText}>
                 No schedule conflict detected.
               </Text>
             </View>
           )}
 
+          {/* Booking Form */}
           <View style={styles.form}>
-            <Text style={styles.formTitle}>
-              Booking Details
+            <View style={styles.sectionHeading}>
+              <MaterialCommunityIcons
+                name="clipboard-text-outline"
+                size={21}
+                color="#6554D9"
+              />
+
+              <Text style={styles.formTitle}>
+                Booking Details
+              </Text>
+            </View>
+
+            <Text style={styles.formSubtitle}>
+              Enter your student information.
             </Text>
 
             <FormField
@@ -413,11 +517,19 @@ export default function BookSessionScreen({
               {submitting || isCreating ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text style={styles.submitButtonText}>
-                  {scheduleConflict
-                    ? 'Book Anyway'
-                    : 'Book Session'}
-                </Text>
+                <>
+                  <MaterialCommunityIcons
+                    name="calendar-check-outline"
+                    size={20}
+                    color="#FFFFFF"
+                  />
+
+                  <Text style={styles.submitButtonText}>
+                    {scheduleConflict
+                      ? 'Book Anyway'
+                      : 'Book Session'}
+                  </Text>
+                </>
               )}
             </Pressable>
 
@@ -434,7 +546,7 @@ export default function BookSessionScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F5FA',
+    backgroundColor: '#F8F8FF',
   },
 
   keyboardContainer: {
@@ -443,132 +555,210 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     flexGrow: 1,
-    padding: 18,
+    paddingHorizontal: 18,
+    paddingTop: 20,
     paddingBottom: 35,
   },
 
+  intro: {
+    alignItems: 'center',
+    marginBottom: 23,
+  },
+
+  introIcon: {
+    width: 58,
+    height: 58,
+    borderRadius: 19,
+    backgroundColor: '#EFEDFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+
+  introTitle: {
+    color: '#29216F',
+    fontSize: 23,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+  },
+
+  introSubtitle: {
+    color: '#8985A5',
+    fontSize: 12,
+    textAlign: 'center',
+    lineHeight: 19,
+    marginTop: 7,
+    paddingHorizontal: 12,
+  },
+
   sessionInfo: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#FDE68A',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#EAE7F5',
     borderWidth: 1,
-    borderRadius: 12,
-    padding: 15,
+    borderRadius: 17,
+    padding: 16,
     marginBottom: 16,
   },
 
+  sectionHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    marginBottom: 14,
+  },
+
   sessionInfoTitle: {
-    color: '#92400E',
-    fontSize: 13,
-    fontWeight: 'bold',
-    marginBottom: 8,
+    color: '#29216F',
+    fontSize: 15,
+    fontWeight: '800',
   },
 
   subject: {
-    color: '#78350F',
-    fontSize: 18,
-    fontWeight: 'bold',
+    color: '#29216F',
+    fontSize: 19,
+    fontWeight: '800',
     marginBottom: 8,
   },
 
+  categoryBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#EFEDFF',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 15,
+    marginBottom: 13,
+  },
+
+  categoryText: {
+    color: '#6554D9',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    marginTop: 9,
+  },
+
   infoText: {
-    color: '#92400E',
+    color: '#5F5B7D',
     fontSize: 12,
-    marginTop: 5,
+    flex: 1,
   },
 
   checkingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#E0E7FF',
-    borderRadius: 10,
-    padding: 12,
+    backgroundColor: '#EFEDFF',
+    borderRadius: 13,
+    padding: 13,
     marginBottom: 16,
-    gap: 8,
+    gap: 9,
   },
 
   checkingText: {
-    color: '#3730A3',
+    color: '#5143B6',
     fontSize: 12,
   },
 
   conflictWarning: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#FECACA',
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    backgroundColor: '#FFF0F0',
+    borderColor: '#F4CCCC',
     borderWidth: 1,
-    borderRadius: 10,
-    padding: 13,
+    borderRadius: 13,
+    padding: 14,
     marginBottom: 16,
   },
 
+  noticeContent: {
+    flex: 1,
+  },
+
   warningTitle: {
-    color: '#991B1B',
-    fontSize: 14,
-    fontWeight: 'bold',
-    marginBottom: 5,
+    color: '#A33E3E',
+    fontSize: 13,
+    fontWeight: '800',
+    marginBottom: 6,
   },
 
   warningText: {
-    color: '#991B1B',
+    color: '#A33E3E',
     fontSize: 12,
     lineHeight: 18,
   },
 
   warningHint: {
-    color: '#991B1B',
+    color: '#A33E3E',
     fontSize: 11,
     lineHeight: 17,
     marginTop: 8,
   },
 
   availableNotice: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#BBF7D0',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    backgroundColor: '#E8F5ED',
+    borderColor: '#CBE8D5',
     borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
+    borderRadius: 13,
+    padding: 13,
     marginBottom: 16,
   },
 
   availableText: {
-    color: '#166534',
+    color: '#24734D',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 
   form: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    borderRadius: 17,
     padding: 17,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#EAE7F5',
   },
 
   formTitle: {
-    color: '#191653',
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 20,
+    color: '#29216F',
+    fontSize: 17,
+    fontWeight: '800',
+  },
+
+  formSubtitle: {
+    color: '#8985A5',
+    fontSize: 12,
+    marginTop: -5,
+    marginBottom: 19,
   },
 
   submitButton: {
-    backgroundColor: '#191653',
-    borderRadius: 10,
-    paddingVertical: 15,
+    flexDirection: 'row',
+    gap: 9,
+    backgroundColor: '#30268D',
+    borderRadius: 14,
+    paddingVertical: 16,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 5,
-    minHeight: 50,
+    minHeight: 52,
   },
 
   submitButtonText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
 
   buttonPressed: {
-    opacity: 0.75,
+    opacity: 0.8,
   },
 
   buttonDisabled: {
@@ -576,10 +766,11 @@ const styles = StyleSheet.create({
   },
 
   note: {
-    color: '#94A3B8',
+    color: '#A09DB9',
     fontSize: 11,
     textAlign: 'center',
     marginTop: 14,
+    lineHeight: 17,
   },
 
   centerContainer: {
@@ -590,29 +781,31 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: '#191653',
+    color: '#29216F',
     fontSize: 20,
-    fontWeight: 'bold',
+    fontWeight: '800',
+    marginTop: 13,
   },
 
   description: {
-    color: '#64748B',
+    color: '#8985A5',
     fontSize: 13,
     textAlign: 'center',
     marginTop: 10,
+    lineHeight: 20,
   },
 
   backButton: {
-    backgroundColor: '#191653',
+    backgroundColor: '#30268D',
     paddingHorizontal: 25,
-    paddingVertical: 12,
-    borderRadius: 10,
+    paddingVertical: 13,
+    borderRadius: 12,
     marginTop: 20,
   },
 
   backButtonText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
 });

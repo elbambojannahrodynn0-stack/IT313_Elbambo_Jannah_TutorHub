@@ -16,6 +16,8 @@ import {
   Alert,
 } from 'react-native';
 
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useBookings } from '@/hooks/useBookings';
@@ -83,7 +85,6 @@ export default function MyBookingsScreen() {
         data: groupedBookings.get(day) ?? [],
       }));
 
-    // Keep bookings with unavailable session information visible.
     if (groupedBookings.has('Unavailable')) {
       orderedSections.push({
         title: 'Day Unavailable',
@@ -105,7 +106,7 @@ export default function MyBookingsScreen() {
     }
   }, [refetch]);
 
-  // Ask for confirmation before canceling a booking.
+  // Ask for confirmation before cancelling a booking.
   const handleCancel = useCallback(
     (booking: Booking) => {
       Alert.alert(
@@ -148,7 +149,7 @@ export default function MyBookingsScreen() {
         <View style={styles.centerContainer}>
           <ActivityIndicator
             size="large"
-            color="#191653"
+            color="#6554D9"
           />
 
           <Text style={styles.loadingText}>
@@ -164,6 +165,14 @@ export default function MyBookingsScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.centerContainer}>
+          <View style={styles.emptyIcon}>
+            <MaterialCommunityIcons
+              name="alert-circle-outline"
+              size={35}
+              color="#B45353"
+            />
+          </View>
+
           <Text style={styles.errorTitle}>
             Unable to Load Bookings
           </Text>
@@ -173,11 +182,21 @@ export default function MyBookingsScreen() {
           </Text>
 
           <Pressable
-            style={styles.retryButton}
+            style={({ pressed }) => [
+              styles.retryButton,
+              pressed && styles.buttonPressed,
+            ]}
             onPress={() => {
               void refetch();
             }}
+            accessibilityRole="button"
           >
+            <MaterialCommunityIcons
+              name="refresh"
+              size={18}
+              color="#FFFFFF"
+            />
+
             <Text style={styles.retryButtonText}>
               Retry
             </Text>
@@ -198,6 +217,14 @@ export default function MyBookingsScreen() {
     return (
       <View style={styles.bookingCard}>
         <View style={styles.cardHeader}>
+          <View style={styles.subjectIcon}>
+            <MaterialCommunityIcons
+              name="book-open-page-variant-outline"
+              size={23}
+              color="#6554D9"
+            />
+          </View>
+
           <View style={styles.subjectContainer}>
             <Text style={styles.subject}>
               {session?.subject ?? 'Tutoring Session'}
@@ -209,6 +236,12 @@ export default function MyBookingsScreen() {
           </View>
 
           <View style={styles.bookedBadge}>
+            <MaterialCommunityIcons
+              name="check-circle"
+              size={13}
+              color="#24734D"
+            />
+
             <Text style={styles.bookedBadgeText}>
               Booked
             </Text>
@@ -217,28 +250,61 @@ export default function MyBookingsScreen() {
 
         <View style={styles.divider} />
 
-        <Text style={styles.detail}>
-          Tutor: {session?.tutor ?? 'Unavailable'}
-        </Text>
+        <View style={styles.detailsContainer}>
+          <View style={styles.detailRow}>
+            <MaterialCommunityIcons
+              name="account-outline"
+              size={17}
+              color="#8982C1"
+            />
 
-        <Text style={styles.detail}>
-          Day: {session?.day ?? 'Unavailable'}
-        </Text>
+            <Text style={styles.detail}>
+              {session?.tutor ?? 'Unavailable'}
+            </Text>
+          </View>
 
-        <Text style={styles.detail}>
-          Time:{' '}
-          {session
-            ? `${session.start_time} - ${session.end_time}`
-            : 'Unavailable'}
-        </Text>
+          <View style={styles.detailRow}>
+            <MaterialCommunityIcons
+              name="calendar-outline"
+              size={17}
+              color="#8982C1"
+            />
 
-        <Text style={styles.detail}>
-          Room: {session?.room ?? 'Unavailable'}
-        </Text>
+            <Text style={styles.detail}>
+              {session?.day ?? 'Unavailable'}
+            </Text>
+          </View>
+
+          <View style={styles.detailRow}>
+            <MaterialCommunityIcons
+              name="clock-outline"
+              size={17}
+              color="#8982C1"
+            />
+
+            <Text style={styles.detail}>
+              {session
+                ? `${session.start_time} - ${session.end_time}`
+                : 'Unavailable'}
+            </Text>
+          </View>
+
+          <View style={styles.detailRow}>
+            <MaterialCommunityIcons
+              name="map-marker-outline"
+              size={17}
+              color="#8982C1"
+            />
+
+            <Text style={styles.detail}>
+              {session?.room ?? 'Unavailable'}
+            </Text>
+          </View>
+        </View>
 
         <View style={styles.topicContainer}>
           <Text style={styles.topicLabel}>
-            Your tutoring topic
+            YOUR TUTORING TOPIC
           </Text>
 
           <Text style={styles.topic}>
@@ -248,6 +314,12 @@ export default function MyBookingsScreen() {
 
         {item.checked_in && (
           <View style={styles.checkedInBadge}>
+            <MaterialCommunityIcons
+              name="check-decagram"
+              size={15}
+              color="#24734D"
+            />
+
             <Text style={styles.checkedInText}>
               Checked In
             </Text>
@@ -264,11 +336,21 @@ export default function MyBookingsScreen() {
           disabled={isCancelling}
           accessibilityRole="button"
         >
-          <Text style={styles.cancelButtonText}>
-            {isCancelling
-              ? 'Cancelling...'
-              : 'Cancel Booking'}
-          </Text>
+          {isCancelling ? (
+            <ActivityIndicator color="#B45353" size="small" />
+          ) : (
+            <>
+              <MaterialCommunityIcons
+                name="close-circle-outline"
+                size={18}
+                color="#B45353"
+              />
+
+              <Text style={styles.cancelButtonText}>
+                Cancel Booking
+              </Text>
+            </>
+          )}
         </Pressable>
       </View>
     );
@@ -282,9 +364,17 @@ export default function MyBookingsScreen() {
         keyExtractor={(item) => item.id.toString()}
         renderSectionHeader={({ section }) => (
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionHeaderText}>
-              {section.title}
-            </Text>
+            <View style={styles.sectionTitleContainer}>
+              <MaterialCommunityIcons
+                name="calendar-blank-outline"
+                size={18}
+                color="#6554D9"
+              />
+
+              <Text style={styles.sectionHeaderText}>
+                {section.title}
+              </Text>
+            </View>
 
             <Text style={styles.sectionCount}>
               {section.data.length}{' '}
@@ -304,12 +394,20 @@ export default function MyBookingsScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            colors={['#191653']}
-            tintColor="#191653"
+            colors={['#6554D9']}
+            tintColor="#6554D9"
           />
         }
         ListHeaderComponent={
           <View style={styles.header}>
+            <View style={styles.headerIcon}>
+              <MaterialCommunityIcons
+                name="calendar-check-outline"
+                size={27}
+                color="#6554D9"
+              />
+            </View>
+
             <Text style={styles.title}>
               My Bookings
             </Text>
@@ -318,16 +416,32 @@ export default function MyBookingsScreen() {
               View and manage your tutoring session bookings.
             </Text>
 
-            <Text style={styles.bookingCount}>
-              {bookings.length}{' '}
-              {bookings.length === 1
-                ? 'Booking'
-                : 'Bookings'}
-            </Text>
+            <View style={styles.bookingCountContainer}>
+              <MaterialCommunityIcons
+                name="bookmark-check-outline"
+                size={17}
+                color="#6554D9"
+              />
+
+              <Text style={styles.bookingCount}>
+                {bookings.length}{' '}
+                {bookings.length === 1
+                  ? 'Booking'
+                  : 'Bookings'}
+              </Text>
+            </View>
           </View>
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
+            <View style={styles.emptyIcon}>
+              <MaterialCommunityIcons
+                name="calendar-blank-outline"
+                size={43}
+                color="#A29BD9"
+              />
+            </View>
+
             <Text style={styles.emptyTitle}>
               No Bookings Yet
             </Text>
@@ -346,11 +460,12 @@ export default function MyBookingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F5FA',
+    backgroundColor: '#F8F8FF',
   },
 
   listContent: {
-    padding: 16,
+    paddingHorizontal: 17,
+    paddingTop: 20,
     paddingBottom: 30,
     flexGrow: 1,
   },
@@ -367,162 +482,221 @@ const styles = StyleSheet.create({
   },
 
   loadingText: {
-    color: '#64748B',
-    fontSize: 14,
-    marginTop: 12,
+    color: '#8985A5',
+    fontSize: 13,
+    marginTop: 13,
   },
 
   header: {
-    marginBottom: 20,
+    alignItems: 'center',
+    marginBottom: 25,
+  },
+
+  headerIcon: {
+    width: 55,
+    height: 55,
+    borderRadius: 18,
+    backgroundColor: '#EFEDFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 13,
   },
 
   title: {
-    color: '#191653',
+    color: '#29216F',
     fontSize: 24,
-    fontWeight: 'bold',
+    fontWeight: '800',
+    letterSpacing: -0.5,
   },
 
   description: {
-    color: '#64748B',
-    fontSize: 13,
-    marginTop: 6,
+    color: '#8985A5',
+    fontSize: 12,
+    textAlign: 'center',
+    marginTop: 7,
+    lineHeight: 18,
+  },
+
+  bookingCountContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    backgroundColor: '#EFEDFF',
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 20,
+    marginTop: 16,
   },
 
   bookingCount: {
-    color: '#191653',
-    fontSize: 14,
-    fontWeight: 'bold',
-    marginTop: 18,
+    color: '#5143B6',
+    fontSize: 12,
+    fontWeight: '700',
   },
 
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#E8EAF5',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 9,
+    backgroundColor: '#EFEDFF',
+    paddingHorizontal: 13,
+    paddingVertical: 12,
+    borderRadius: 13,
     marginBottom: 12,
   },
 
+  sectionTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+
   sectionHeaderText: {
-    color: '#191653',
+    color: '#29216F',
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: '800',
   },
 
   sectionCount: {
-    color: '#64748B',
+    color: '#77739A',
     fontSize: 11,
     fontWeight: '600',
   },
 
   bookingCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 16,
+    borderRadius: 17,
+    padding: 15,
     marginBottom: 15,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#EAE7F5',
     elevation: 2,
   },
 
   cardHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
+    gap: 10,
+  },
+
+  subjectIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 14,
+    backgroundColor: '#EFEDFF',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   subjectContainer: {
     flex: 1,
-    marginRight: 10,
   },
 
   subject: {
-    color: '#191653',
-    fontSize: 17,
-    fontWeight: 'bold',
+    color: '#29216F',
+    fontSize: 15,
+    fontWeight: '800',
   },
 
   category: {
-    color: '#64748B',
-    fontSize: 12,
+    color: '#8985A5',
+    fontSize: 11,
     marginTop: 5,
   },
 
   bookedBadge: {
-    backgroundColor: '#DCFCE7',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#E8F5ED',
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: 15,
   },
 
   bookedBadgeText: {
-    color: '#15803D',
-    fontSize: 11,
-    fontWeight: 'bold',
+    color: '#24734D',
+    fontSize: 10,
+    fontWeight: '700',
   },
 
   divider: {
     height: 1,
-    backgroundColor: '#E2E8F0',
-    marginVertical: 13,
+    backgroundColor: '#F0EEF7',
+    marginVertical: 14,
+  },
+
+  detailsContainer: {
+    gap: 11,
+  },
+
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
   },
 
   detail: {
-    color: '#475569',
-    fontSize: 13,
-    marginBottom: 8,
+    color: '#5F5B7D',
+    fontSize: 12,
+    flex: 1,
   },
 
   topicContainer: {
-    backgroundColor: '#F1F5F9',
-    padding: 12,
-    borderRadius: 9,
-    marginTop: 8,
+    backgroundColor: '#F6F4FF',
+    padding: 13,
+    borderRadius: 12,
+    marginTop: 15,
   },
 
   topicLabel: {
-    color: '#64748B',
-    fontSize: 11,
-    fontWeight: '600',
-    marginBottom: 5,
+    color: '#8985A5',
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+    marginBottom: 6,
   },
 
   topic: {
-    color: '#191653',
+    color: '#29216F',
     fontSize: 13,
     fontWeight: '600',
+    lineHeight: 19,
   },
 
   checkedInBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: '#DBEAFE',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 20,
-    marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#E8F5ED',
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 15,
+    marginTop: 13,
   },
 
   checkedInText: {
-    color: '#1D4ED8',
+    color: '#24734D',
     fontSize: 11,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
 
   cancelButton: {
-    backgroundColor: '#FEE2E2',
-    paddingVertical: 12,
-    borderRadius: 9,
+    flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
+    gap: 7,
+    backgroundColor: '#FFF0F0',
+    paddingVertical: 12,
+    borderRadius: 12,
     marginTop: 15,
   },
 
   cancelButtonText: {
-    color: '#B91C1C',
-    fontSize: 13,
-    fontWeight: 'bold',
+    color: '#B45353',
+    fontSize: 12,
+    fontWeight: '700',
   },
 
   buttonPressed: {
@@ -538,32 +712,42 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 50,
+    paddingVertical: 45,
+  },
+
+  emptyIcon: {
+    width: 75,
+    height: 75,
+    borderRadius: 25,
+    backgroundColor: '#EFEDFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 15,
   },
 
   emptyTitle: {
-    color: '#191653',
+    color: '#29216F',
     fontSize: 19,
-    fontWeight: 'bold',
-    marginBottom: 10,
+    fontWeight: '800',
+    marginBottom: 9,
   },
 
   emptyMessage: {
-    color: '#94A3B8',
+    color: '#8985A5',
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 20,
   },
 
   errorTitle: {
-    color: '#B91C1C',
+    color: '#A33E3E',
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: '800',
     marginBottom: 10,
   },
 
   errorMessage: {
-    color: '#64748B',
+    color: '#8985A5',
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 20,
@@ -571,15 +755,19 @@ const styles = StyleSheet.create({
   },
 
   retryButton: {
-    backgroundColor: '#191653',
-    paddingHorizontal: 30,
-    paddingVertical: 12,
-    borderRadius: 9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#30268D',
+    paddingHorizontal: 28,
+    paddingVertical: 13,
+    borderRadius: 12,
   },
 
   retryButtonText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
 });

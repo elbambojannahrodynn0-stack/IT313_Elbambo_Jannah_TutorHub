@@ -1,5 +1,6 @@
 
 import React from 'react';
+
 import {
   View,
   Text,
@@ -7,6 +8,8 @@ import {
   StyleSheet,
   Platform,
 } from 'react-native';
+
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import type { TutorSession } from '../types/tutoring';
 
@@ -40,6 +43,7 @@ const SessionCard = React.memo(function SessionCard({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={`${session.subject}, ${session.category}, ${schedule}`}
       style={({ pressed }) => [
         styles.card,
         pressed && styles.cardPressed,
@@ -67,9 +71,40 @@ const SessionCard = React.memo(function SessionCard({
           </Text>
         </View>
 
+        <MaterialCommunityIcons
+          name="chevron-right"
+          size={23}
+          color="#AAA5C9"
+        />
+      </View>
+
+      <View style={styles.divider} />
+
+      <View style={styles.descriptionRow}>
+        <MaterialCommunityIcons
+          name="text-box-outline"
+          size={16}
+          color="#8982C1"
+        />
+
+        <Text
+          style={styles.description}
+          numberOfLines={2}
+        >
+          {session.description}
+        </Text>
+      </View>
+
+      {(booked || conflict) && (
         <View style={styles.badgeContainer}>
           {booked && (
             <View style={styles.bookedBadge}>
+              <MaterialCommunityIcons
+                name="check-circle"
+                size={13}
+                color="#24734D"
+              />
+
               <Text style={styles.bookedText}>
                 Booked
               </Text>
@@ -81,20 +116,19 @@ const SessionCard = React.memo(function SessionCard({
               style={styles.conflictBadge}
               accessibilityLabel="Schedule conflict"
             >
+              <MaterialCommunityIcons
+                name="alert-circle"
+                size={13}
+                color="#B45353"
+              />
+
               <Text style={styles.conflictText}>
                 Conflict
               </Text>
             </View>
           )}
         </View>
-      </View>
-
-      <Text
-        style={styles.description}
-        numberOfLines={2}
-      >
-        {session.description}
-      </Text>
+      )}
     </Pressable>
   );
 });
@@ -106,32 +140,32 @@ export default SessionCard;
 const styles = StyleSheet.create({
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 12,
+    borderRadius: 17,
+    padding: 15,
+    marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAE7F5',
 
     ...Platform.select({
       ios: {
-        shadowColor: '#000000',
+        shadowColor: '#29216F',
         shadowOffset: {
           width: 0,
-          height: 2,
+          height: 3,
         },
-        shadowOpacity: 0.10,
-        shadowRadius: 5,
+        shadowOpacity: 0.07,
+        shadowRadius: 8,
       },
       android: {
-        elevation: 3,
+        elevation: 2,
       },
       default: {},
     }),
   },
 
   cardPressed: {
-    opacity: 0.75,
-    transform: [{ scale: 0.98 }],
+    opacity: 0.8,
+    transform: [{ scale: 0.985 }],
   },
 
   header: {
@@ -141,70 +175,93 @@ const styles = StyleSheet.create({
   },
 
   subjectIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 46,
+    height: 46,
+    borderRadius: 15,
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   subjectInitial: {
     color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: 19,
+    fontWeight: '800',
   },
 
   subjectInformation: {
     flex: 1,
-    gap: 4,
-  },
-
-  subjectName: {
-    color: '#172554',
-    fontSize: 15,
-    fontWeight: 'bold',
-  },
-
-  schedule: {
-    color: '#64748B',
-    fontSize: 11,
-  },
-
-  badgeContainer: {
-    alignItems: 'flex-end',
     gap: 5,
   },
 
+  subjectName: {
+    color: '#29216F',
+    fontSize: 15,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+  },
+
+  schedule: {
+    color: '#8985A5',
+    fontSize: 11,
+    lineHeight: 16,
+  },
+
+  divider: {
+    height: 1,
+    backgroundColor: '#F0EEF7',
+    marginTop: 13,
+    marginBottom: 11,
+  },
+
+  descriptionRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 7,
+  },
+
+  description: {
+    flex: 1,
+    color: '#77738F',
+    fontSize: 12,
+    lineHeight: 18,
+  },
+
+  badgeContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 7,
+    marginTop: 12,
+  },
+
   bookedBadge: {
-    backgroundColor: '#DBEAFE',
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#E8F5ED',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     borderRadius: 12,
   },
 
   bookedText: {
-    color: '#1D4ED8',
+    color: '#24734D',
     fontSize: 10,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
 
   conflictBadge: {
-    backgroundColor: '#FEE2E2',
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#FFF0F0',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     borderRadius: 12,
   },
 
   conflictText: {
-    color: '#B91C1C',
+    color: '#B45353',
     fontSize: 10,
-    fontWeight: 'bold',
-  },
-
-  description: {
-    color: '#64748B',
-    fontSize: 12,
-    lineHeight: 18,
-    marginTop: 12,
+    fontWeight: '700',
   },
 });

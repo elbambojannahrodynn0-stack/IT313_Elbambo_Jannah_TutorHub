@@ -16,6 +16,8 @@ import {
   ScrollView,
 } from 'react-native';
 
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useNavigation } from '@react-navigation/native';
@@ -71,17 +73,13 @@ export default function SessionsScreen() {
     refetch,
   } = useSessions();
 
-  const {
-    bookings,
-  } = useBookings();
+  const { bookings } = useBookings();
 
-  // Identify sessions that the student has already booked.
   const bookedSessionIds = useMemo(
     () => new Set(bookings.map((booking) => booking.session_id)),
     [bookings],
   );
 
-  // Identify sessions that overlap with another existing booking.
   const conflictingSessionIds = useMemo(
     () =>
       new Set(
@@ -134,9 +132,7 @@ export default function SessionsScreen() {
     setRefreshing(true);
 
     try {
-      await Promise.all([
-        refetch(),
-      ]);
+      await Promise.all([refetch()]);
     } finally {
       setRefreshing(false);
     }
@@ -194,22 +190,31 @@ export default function SessionsScreen() {
         )}
       </View>
 
-      <TextInput
-        style={styles.searchInput}
-        placeholder="Search subject or tutor..."
-        placeholderTextColor="#94A3B8"
-        value={searchQuery}
-        onChangeText={setSearchQuery}
-        autoCapitalize="none"
-        autoCorrect={false}
-        returnKeyType="search"
-        accessibilityLabel="Search sessions by subject or tutor"
-      />
+      <View style={styles.searchContainer}>
+        <MaterialCommunityIcons
+          name="magnify"
+          size={22}
+          color="#77739A"
+        />
+
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search subject or tutor..."
+          placeholderTextColor="#A5A2BC"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="search"
+          accessibilityLabel="Search sessions by subject or tutor"
+        />
+      </View>
 
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.categoryContainer}
+        keyboardShouldPersistTaps="handled"
       >
         {categories.map((category) => {
           const isSelected =
@@ -234,6 +239,7 @@ export default function SessionsScreen() {
                   styles.categoryText,
                   isSelected && styles.selectedChipText,
                 ]}
+                numberOfLines={1}
               >
                 {category}
               </Text>
@@ -244,20 +250,38 @@ export default function SessionsScreen() {
     </View>
   );
 
+  const renderBrandHeader = () => (
+    <View style={styles.header}>
+      <View style={styles.brandRow}>
+        <View style={styles.brandIcon}>
+          <MaterialCommunityIcons
+            name="school-outline"
+            size={30}
+            color="#FFFFFF"
+          />
+        </View>
+
+        <Text style={styles.title}>
+          Tutor<Text style={styles.titleAccent}>Hub</Text>
+        </Text>
+      </View>
+
+      <Text style={styles.welcomeText}>
+        Hello, Student!
+      </Text>
+
+      <Text style={styles.subtitle}>
+        Find and book a peer tutor on campus.
+      </Text>
+    </View>
+  );
+
   if (loading && sessions.length === 0) {
     return (
       <SafeAreaView style={styles.container}>
         <StatusBar barStyle="light-content" />
 
-        <View style={styles.header}>
-          <Text style={styles.title}>
-            TutorHub
-          </Text>
-
-          <Text style={styles.subtitle}>
-            Find a peer tutor on campus.
-          </Text>
-        </View>
+        {renderBrandHeader()}
 
         <StatusView
           type="loading"
@@ -272,15 +296,7 @@ export default function SessionsScreen() {
       <SafeAreaView style={styles.container}>
         <StatusBar barStyle="light-content" />
 
-        <View style={styles.header}>
-          <Text style={styles.title}>
-            TutorHub
-          </Text>
-
-          <Text style={styles.subtitle}>
-            Find a peer tutor on campus.
-          </Text>
-        </View>
+        {renderBrandHeader()}
 
         <StatusView
           type="error"
@@ -300,26 +316,21 @@ export default function SessionsScreen() {
     >
       <StatusBar barStyle="light-content" />
 
-      <View style={styles.header}>
-        <Text style={styles.title}>
-          TutorHub
-        </Text>
-
-        <Text style={styles.subtitle}>
-          Find a peer tutor on campus.
-        </Text>
-      </View>
+      {renderBrandHeader()}
 
       <FlatList<TutorSession>
         data={filteredSessions}
         renderItem={renderSession}
         keyExtractor={(item) => item.id.toString()}
-
-        // Render the header as an element to preserve search input focus.
         ListHeaderComponent={renderHeader()}
-
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
+            <MaterialCommunityIcons
+              name="book-search-outline"
+              size={48}
+              color="#A29BD9"
+            />
+
             <Text style={styles.emptyTitle}>
               No Sessions Available
             </Text>
@@ -342,92 +353,139 @@ export default function SessionsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F5FA',
+    backgroundColor: '#F8F8FF',
   },
 
   header: {
-    backgroundColor: '#191653',
-    paddingHorizontal: 20,
-    paddingVertical: 24,
+    backgroundColor: '#29216F',
+    paddingHorizontal: 22,
+    paddingTop: 18,
+    paddingBottom: 27,
+    borderBottomLeftRadius: 25,
+    borderBottomRightRadius: 25,
+  },
+
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 23,
+  },
+
+  brandIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 14,
+    backgroundColor: '#4A4094',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   title: {
     color: '#FFFFFF',
-    fontSize: 24,
-    fontWeight: 'bold',
+    fontSize: 25,
+    fontWeight: '800',
+    letterSpacing: -0.6,
+  },
+
+  titleAccent: {
+    color: '#BDB3FF',
+  },
+
+  welcomeText: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: '800',
+    letterSpacing: -0.4,
   },
 
   subtitle: {
-    color: '#D1D5DB',
+    color: '#DCD8FF',
     fontSize: 13,
-    marginTop: 5,
+    marginTop: 6,
   },
 
   listContent: {
-    padding: 16,
+    paddingHorizontal: 17,
+    paddingTop: 20,
     paddingBottom: 30,
     flexGrow: 1,
   },
 
   listHeader: {
-    marginBottom: 16,
+    marginBottom: 17,
   },
 
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: 16,
   },
 
   sectionTitle: {
-    color: '#172554',
+    color: '#29216F',
     fontSize: 20,
-    fontWeight: 'bold',
+    fontWeight: '800',
+    letterSpacing: -0.4,
   },
 
   sessionCount: {
-    color: '#64748B',
-    fontSize: 13,
+    color: '#8985A5',
+    fontSize: 12,
     marginTop: 5,
   },
 
-  searchInput: {
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 12,
-    paddingHorizontal: 15,
+    borderColor: '#E7E4F3',
+    borderRadius: 15,
+    paddingHorizontal: 14,
+    minHeight: 53,
+    marginBottom: 16,
+  },
+
+  searchInput: {
+    flex: 1,
     paddingVertical: 12,
+    paddingLeft: 10,
     fontSize: 14,
-    color: '#172554',
-    marginBottom: 14,
+    color: '#29216F',
   },
 
   categoryContainer: {
     flexDirection: 'row',
-    gap: 8,
+    alignItems: 'center',
+    gap: 9,
     paddingBottom: 5,
   },
 
   categoryChip: {
-    paddingHorizontal: 15,
-    paddingVertical: 9,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    minWidth: 58,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 20,
+    borderRadius: 22,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E7E4F3',
   },
 
   selectedChip: {
-    backgroundColor: '#191653',
-    borderColor: '#191653',
+    backgroundColor: '#30268D',
+    borderColor: '#30268D',
   },
 
   categoryText: {
-    color: '#475569',
+    color: '#5F5B7D',
     fontSize: 12,
     fontWeight: '600',
+    flexShrink: 0,
+    includeFontPadding: false,
   },
 
   selectedChipText: {
@@ -439,34 +497,35 @@ const styles = StyleSheet.create({
   },
 
   clearButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    backgroundColor: '#E0E7FF',
-    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    backgroundColor: '#EAE7FF',
+    borderRadius: 12,
   },
 
   clearButtonText: {
-    color: '#191653',
+    color: '#5143B6',
     fontSize: 12,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
 
   emptyContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 60,
+    paddingVertical: 65,
   },
 
   emptyTitle: {
-    color: '#172554',
+    color: '#29216F',
     fontSize: 17,
-    fontWeight: 'bold',
+    fontWeight: '800',
+    marginTop: 14,
     marginBottom: 8,
   },
 
   emptyMessage: {
-    color: '#64748B',
+    color: '#8985A5',
     fontSize: 13,
     textAlign: 'center',
   },

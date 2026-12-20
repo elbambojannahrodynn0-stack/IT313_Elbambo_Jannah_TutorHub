@@ -9,7 +9,10 @@ import {
   ActivityIndicator,
   Alert,
   Linking,
+  ScrollView,
 } from 'react-native';
+
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
@@ -286,7 +289,7 @@ export default function SessionDetailsScreen({
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.emptyContainer}>
-          <ActivityIndicator size="large" color="#191653" />
+          <ActivityIndicator size="large" color="#7867E8" />
           <Text style={styles.description}>
             Loading session details...
           </Text>
@@ -299,6 +302,12 @@ export default function SessionDetailsScreen({
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.emptyContainer}>
+          <MaterialCommunityIcons
+            name="alert-circle-outline"
+            size={50}
+            color="#7867E8"
+          />
+
           <Text style={styles.emptyTitle}>
             Unable to Load Session
           </Text>
@@ -324,6 +333,12 @@ export default function SessionDetailsScreen({
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.emptyContainer}>
+          <MaterialCommunityIcons
+            name="book-search-outline"
+            size={50}
+            color="#7867E8"
+          />
+
           <Text style={styles.emptyTitle}>
             Session Not Found
           </Text>
@@ -347,49 +362,125 @@ export default function SessionDetailsScreen({
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <View
-          style={[
-            styles.subjectIcon,
-            { backgroundColor: session.color },
-          ]}
-        >
-          <Text style={styles.subjectInitial}>
-            {session.subject.charAt(0).toUpperCase()}
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Subject Header */}
+        <View style={styles.heroSection}>
+          <View
+            style={[
+              styles.subjectIcon,
+              { backgroundColor: session.color },
+            ]}
+          >
+            <Text style={styles.subjectInitial}>
+              {session.subject.charAt(0).toUpperCase()}
+            </Text>
+          </View>
+
+          <Text style={styles.subject}>
+            {session.subject}
           </Text>
+
+          <View style={styles.categoryBadge}>
+            <Text style={styles.category}>
+              {session.category}
+            </Text>
+          </View>
         </View>
 
-        <Text style={styles.subject}>
-          {session.subject}
-        </Text>
-
-        <Text style={styles.category}>
-          {session.category}
-        </Text>
-
+        {/* Session Information */}
         <View style={styles.infoCard}>
-          <Text style={styles.label}>Tutor</Text>
-          <Text style={styles.value}>{session.tutor}</Text>
-
-          <Text style={styles.label}>Schedule</Text>
-          <Text style={styles.value}>
-            {session.day}, {session.start_time} – {session.end_time}
+          <Text style={styles.cardTitle}>
+            Session Information
           </Text>
 
-          <Text style={styles.label}>Room</Text>
-          <Text style={styles.value}>{session.room}</Text>
+          <View style={styles.infoRow}>
+            <View style={styles.infoIcon}>
+              <MaterialCommunityIcons
+                name="account-outline"
+                size={21}
+                color="#6554D9"
+              />
+            </View>
 
-          <Text style={styles.label}>Available Seats</Text>
-          <Text style={styles.value}>{session.seats}</Text>
+            <View style={styles.infoTextContainer}>
+              <Text style={styles.label}>Tutor</Text>
+              <Text style={styles.value}>
+                {session.tutor}
+              </Text>
+            </View>
+          </View>
 
-          <Text style={styles.label}>Description</Text>
-          <Text style={styles.value}>
-            {session.description}
-          </Text>
+          <View style={styles.infoRow}>
+            <View style={styles.infoIcon}>
+              <MaterialCommunityIcons
+                name="calendar-clock-outline"
+                size={21}
+                color="#6554D9"
+              />
+            </View>
+
+            <View style={styles.infoTextContainer}>
+              <Text style={styles.label}>Schedule</Text>
+              <Text style={styles.value}>
+                {session.day}, {session.start_time} – {session.end_time}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.infoRow}>
+            <View style={styles.infoIcon}>
+              <MaterialCommunityIcons
+                name="map-marker-outline"
+                size={21}
+                color="#6554D9"
+              />
+            </View>
+
+            <View style={styles.infoTextContainer}>
+              <Text style={styles.label}>Room</Text>
+              <Text style={styles.value}>
+                {session.room}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.infoRow}>
+            <View style={styles.infoIcon}>
+              <MaterialCommunityIcons
+                name="seat-outline"
+                size={21}
+                color="#6554D9"
+              />
+            </View>
+
+            <View style={styles.infoTextContainer}>
+              <Text style={styles.label}>Available Seats</Text>
+              <Text style={styles.value}>
+                {session.seats}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.descriptionSection}>
+            <Text style={styles.label}>About This Session</Text>
+            <Text style={styles.value}>
+              {session.description}
+            </Text>
+          </View>
         </View>
 
+        {/* Booking Status */}
         {booking && (
           <View style={styles.bookingStatus}>
+            <MaterialCommunityIcons
+              name="check-circle"
+              size={20}
+              color="#24734D"
+            />
+
             <Text style={styles.bookingStatusText}>
               {alreadyCheckedIn
                 ? 'You have already booked and checked in.'
@@ -398,6 +489,7 @@ export default function SessionDetailsScreen({
           </View>
         )}
 
+        {/* Reminder Button */}
         {booking && !alreadyCheckedIn && (
           <Pressable
             style={({ pressed }) => [
@@ -417,18 +509,27 @@ export default function SessionDetailsScreen({
                 color={reminderId ? '#B91C1C' : '#FFFFFF'}
               />
             ) : (
-              <Text
-                style={[
-                  styles.buttonText,
-                  reminderId && styles.cancelReminderText,
-                ]}
-              >
-                {reminderId ? 'Cancel Reminder' : 'Remind Me'}
-              </Text>
+              <>
+                <MaterialCommunityIcons
+                  name={reminderId ? 'bell-off-outline' : 'bell-outline'}
+                  size={19}
+                  color={reminderId ? '#B91C1C' : '#FFFFFF'}
+                />
+
+                <Text
+                  style={[
+                    styles.buttonText,
+                    reminderId && styles.cancelReminderText,
+                  ]}
+                >
+                  {reminderId ? 'Cancel Reminder' : 'Remind Me'}
+                </Text>
+              </>
             )}
           </Pressable>
         )}
 
+        {/* Check-in Button */}
         {booking && (
           <Pressable
             style={({ pressed }) => [
@@ -446,13 +547,22 @@ export default function SessionDetailsScreen({
             {busy ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={styles.buttonText}>
-                {alreadyCheckedIn ? 'Checked In' : 'Check In'}
-              </Text>
+              <>
+                <MaterialCommunityIcons
+                  name={alreadyCheckedIn ? 'check-circle' : 'map-marker-check-outline'}
+                  size={19}
+                  color="#FFFFFF"
+                />
+
+                <Text style={styles.buttonText}>
+                  {alreadyCheckedIn ? 'Checked In' : 'Check In'}
+                </Text>
+              </>
             )}
           </Pressable>
         )}
 
+        {/* Book Session Button */}
         {!booking && (
           <Pressable
             style={({ pressed }) => [
@@ -466,12 +576,18 @@ export default function SessionDetailsScreen({
             }
             accessibilityRole="button"
           >
+            <MaterialCommunityIcons
+              name="calendar-check-outline"
+              size={20}
+              color="#FFFFFF"
+            />
+
             <Text style={styles.buttonText}>
               Book Session
             </Text>
           </Pressable>
         )}
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -479,127 +595,189 @@ export default function SessionDetailsScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F5FA',
+    backgroundColor: '#F8F8FF',
   },
 
-  content: {
-    flex: 1,
+  scrollContent: {
     padding: 20,
+    paddingBottom: 35,
+  },
+
+  heroSection: {
+    alignItems: 'center',
+    marginBottom: 25,
   },
 
   subjectIcon: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
+    width: 78,
+    height: 78,
+    borderRadius: 24,
     justifyContent: 'center',
     alignItems: 'center',
-    alignSelf: 'center',
     marginBottom: 15,
   },
 
   subjectInitial: {
     color: '#FFFFFF',
-    fontSize: 30,
-    fontWeight: 'bold',
+    fontSize: 32,
+    fontWeight: '800',
   },
 
   subject: {
-    color: '#191653',
-    fontSize: 24,
-    fontWeight: 'bold',
+    color: '#29216F',
+    fontSize: 25,
+    fontWeight: '800',
     textAlign: 'center',
+    letterSpacing: -0.5,
+  },
+
+  categoryBadge: {
+    backgroundColor: '#EAE7FF',
+    paddingHorizontal: 15,
+    paddingVertical: 7,
+    borderRadius: 20,
+    marginTop: 10,
   },
 
   category: {
-    color: '#64748B',
-    fontSize: 14,
-    textAlign: 'center',
-    marginTop: 5,
-    marginBottom: 25,
+    color: '#6554D9',
+    fontSize: 12,
+    fontWeight: '700',
   },
 
   infoCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    borderRadius: 19,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    gap: 8,
+    borderColor: '#EAE7F5',
+    marginBottom: 18,
+  },
+
+  cardTitle: {
+    color: '#29216F',
+    fontSize: 17,
+    fontWeight: '800',
+    marginBottom: 18,
+  },
+
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 17,
+    gap: 12,
+  },
+
+  infoIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    backgroundColor: '#F0EDFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  infoTextContainer: {
+    flex: 1,
   },
 
   label: {
-    color: '#64748B',
-    fontSize: 12,
+    color: '#8985A5',
+    fontSize: 11,
     fontWeight: '600',
-    marginTop: 8,
+    marginBottom: 4,
   },
 
   value: {
-    color: '#172554',
+    color: '#29216F',
     fontSize: 14,
     lineHeight: 21,
+    fontWeight: '500',
+  },
+
+  descriptionSection: {
+    borderTopWidth: 1,
+    borderTopColor: '#F0EEF7',
+    paddingTop: 15,
+    marginTop: 2,
   },
 
   bookingStatus: {
-    backgroundColor: '#E0E7FF',
-    padding: 12,
-    borderRadius: 10,
-    marginTop: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#E8F5ED',
+    padding: 14,
+    borderRadius: 14,
+    marginBottom: 5,
   },
 
   bookingStatusText: {
-    color: '#191653',
+    color: '#24734D',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
+    flexShrink: 1,
     textAlign: 'center',
   },
 
   reminderButton: {
-    backgroundColor: '#2563EB',
-    padding: 15,
-    borderRadius: 12,
+    flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 15,
+    gap: 9,
+    backgroundColor: '#6554D9',
+    padding: 15,
+    borderRadius: 14,
+    marginTop: 13,
   },
 
   cancelReminderButton: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#FFF0F0',
+    borderWidth: 1,
+    borderColor: '#F4CCCC',
   },
 
   cancelReminderText: {
     color: '#B91C1C',
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
 
   checkInButton: {
-    backgroundColor: '#16A34A',
-    padding: 16,
-    borderRadius: 12,
+    flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 15,
+    gap: 9,
+    backgroundColor: '#24734D',
+    padding: 16,
+    borderRadius: 14,
+    marginTop: 13,
   },
 
   checkedInButton: {
-    backgroundColor: '#64748B',
+    backgroundColor: '#8985A5',
   },
 
   bookButton: {
-    backgroundColor: '#191653',
-    padding: 16,
-    borderRadius: 12,
+    flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 25,
+    gap: 9,
+    backgroundColor: '#30268D',
+    padding: 17,
+    borderRadius: 15,
+    marginTop: 8,
   },
 
   buttonText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
 
   buttonPressed: {
-    opacity: 0.75,
+    opacity: 0.8,
   },
 
   disabledButton: {
@@ -610,28 +788,30 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+    padding: 25,
   },
 
   emptyTitle: {
-    color: '#191653',
+    color: '#29216F',
     fontSize: 20,
-    fontWeight: 'bold',
+    fontWeight: '800',
+    marginTop: 15,
     marginBottom: 8,
   },
 
   description: {
-    color: '#64748B',
+    color: '#8985A5',
     fontSize: 13,
     textAlign: 'center',
     marginTop: 10,
+    lineHeight: 20,
   },
 
   backButton: {
-    backgroundColor: '#191653',
-    paddingHorizontal: 25,
-    paddingVertical: 12,
-    borderRadius: 10,
+    backgroundColor: '#30268D',
+    paddingHorizontal: 28,
+    paddingVertical: 13,
+    borderRadius: 12,
     marginTop: 20,
   },
 });

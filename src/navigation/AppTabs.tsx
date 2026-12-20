@@ -1,3 +1,4 @@
+
 import React from 'react';
 
 import {
@@ -7,6 +8,11 @@ import {
 import {
   Ionicons,
 } from '@expo/vector-icons';
+
+import {
+  Platform,
+  StyleSheet,
+} from 'react-native';
 
 import SessionsScreen from '@/screens/SessionsScreen';
 import MyBookingsScreen from '@/screens/MyBookingsScreen';
@@ -20,6 +26,13 @@ import type {
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
 
+const COLORS = {
+  primary: '#6554D9',
+  inactive: '#A29DBB',
+  background: '#FFFFFF',
+  border: '#EAE7F5',
+};
+
 export default function AppTabs() {
   const { bookings } = useBookings();
 
@@ -29,30 +42,26 @@ export default function AppTabs() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerStyle: {
-          backgroundColor: '#191653',
+          backgroundColor: '#29216F',
         },
 
         headerTintColor: '#FFFFFF',
 
         headerTitleStyle: {
-          fontWeight: 'bold',
+          fontWeight: '700',
+          fontSize: 17,
         },
 
-        tabBarActiveTintColor: '#191653',
-        tabBarInactiveTintColor: '#94A3B8',
+        headerShadowVisible: false,
 
-        tabBarStyle: {
-          backgroundColor: '#FFFFFF',
-          borderTopColor: '#E2E8F0',
-          height: 62,
-          paddingBottom: 7,
-          paddingTop: 7,
-        },
+        tabBarActiveTintColor: COLORS.primary,
+        tabBarInactiveTintColor: COLORS.inactive,
 
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '600',
-        },
+        tabBarStyle: styles.tabBar,
+
+        tabBarLabelStyle: styles.tabBarLabel,
+
+        tabBarItemStyle: styles.tabBarItem,
 
         tabBarIcon: ({ color, size, focused }) => {
           let iconName:
@@ -80,7 +89,7 @@ export default function AppTabs() {
           return (
             <Ionicons
               name={iconName}
-              size={size}
+              size={focused ? size + 1 : size}
               color={color}
             />
           );
@@ -106,6 +115,7 @@ export default function AppTabs() {
             bookingCount > 0
               ? bookingCount
               : undefined,
+          tabBarBadgeStyle: styles.badge,
         }}
       />
 
@@ -120,3 +130,32 @@ export default function AppTabs() {
     </Tab.Navigator>
   );
 }
+
+const styles = StyleSheet.create({
+  tabBar: {
+    backgroundColor: COLORS.background,
+    borderTopColor: COLORS.border,
+    borderTopWidth: 1,
+    height: Platform.OS === 'ios' ? 84 : 65,
+    paddingTop: 7,
+    paddingBottom: Platform.OS === 'ios' ? 24 : 7,
+    elevation: 8,
+  },
+
+  tabBarItem: {
+    paddingTop: 2,
+  },
+
+  tabBarLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    marginTop: 3,
+  },
+
+  badge: {
+    backgroundColor: '#6554D9',
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '700',
+  },
+});

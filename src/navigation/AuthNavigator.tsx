@@ -18,14 +18,22 @@ export default function AuthNavigator() {
       initialRouteName="Login"
       screenOptions={{
         headerStyle: {
-          backgroundColor: '#191653',
+          backgroundColor: '#F8F8FF',
         },
-        headerTintColor: '#FFFFFF',
+
+        headerTintColor: '#29216F',
+
         headerTitleStyle: {
-          fontWeight: 'bold',
+          fontWeight: '700',
+          fontSize: 16,
         },
+
+        headerShadowVisible: false,
+
+        headerBackTitle: 'Back',
+
         contentStyle: {
-          backgroundColor: '#F4F5FA',
+          backgroundColor: '#F8F8FF',
         },
       }}
     >

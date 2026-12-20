@@ -1,4 +1,4 @@
-# TutorHub – Campus Peer Tutoring App
+﻿# TutorHub â€“ Campus Peer Tutoring App
 
 ## 1. Project Description
 
@@ -8,19 +8,25 @@ The application uses Supabase for authentication and database services, providin
 
 ## 2. Application Screenshots
 
-The following screenshots demonstrate the actual interfaces of TutorHub.
+The following screenshots showcase the TutorHub mobile application.
 
 ### Login Screen
-![TutorHub Login Screen](assets/screenshots/login.png)
+![Login Screen](assets/screenshots/login.png)
 
 ### Sessions Screen
-![TutorHub Sessions Screen](assets/screenshots/sessions.png)
+![Sessions Screen](assets/screenshots/sessions.png)
+
+### Session Details Screen
+![Session Details](assets/screenshots/session-details.png)
 
 ### Book Session Screen
-![TutorHub Book Session Screen](assets/screenshots/book-session.png)
+![Book Session](assets/screenshots/book-session.png)
 
 ### My Bookings Screen
-![TutorHub My Bookings Screen](assets/screenshots/my-bookings.png)
+![My Bookings](assets/screenshots/my-bookings.png)
+
+### Profile Screen
+![Profile Screen](assets/screenshots/profile.png)
 
 ## 3. Main Application Features
 
@@ -274,33 +280,33 @@ npx eas-cli@latest build --platform android --profile preview
 
 ```text
 IT313_Elbambo_Jannah_TutorHub/
-├── assets/
-│   └── screenshots/
-│       ├── login.png
-│       ├── sessions.png
-│       ├── book-session.png
-│       └── my-bookings.png
-├── src/
-│   ├── components/
-│   ├── context/
-│   ├── data/
-│   ├── hooks/
-│   ├── navigation/
-│   ├── screens/
-│   ├── services/
-│   ├── store/
-│   ├── types/
-│   └── utils/
-├── supabase/
-│   └── schema.sql
-├── .env.example
-├── app.json
-├── eas.json
-├── jest.config.js
-├── package.json
-├── package-lock.json
-├── tsconfig.json
-└── README.md
+â”œâ”€â”€ assets/
+â”‚   â””â”€â”€ screenshots/
+â”‚       â”œâ”€â”€ login.png
+â”‚       â”œâ”€â”€ sessions.png
+â”‚       â”œâ”€â”€ book-session.png
+â”‚       â””â”€â”€ my-bookings.png
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ components/
+â”‚   â”œâ”€â”€ context/
+â”‚   â”œâ”€â”€ data/
+â”‚   â”œâ”€â”€ hooks/
+â”‚   â”œâ”€â”€ navigation/
+â”‚   â”œâ”€â”€ screens/
+â”‚   â”œâ”€â”€ services/
+â”‚   â”œâ”€â”€ store/
+â”‚   â”œâ”€â”€ types/
+â”‚   â””â”€â”€ utils/
+â”œâ”€â”€ supabase/
+â”‚   â””â”€â”€ schema.sql
+â”œâ”€â”€ .env.example
+â”œâ”€â”€ app.json
+â”œâ”€â”€ eas.json
+â”œâ”€â”€ jest.config.js
+â”œâ”€â”€ package.json
+â”œâ”€â”€ package-lock.json
+â”œâ”€â”€ tsconfig.json
+â””â”€â”€ README.md
 ```
 
 ## 16. GitHub Repository

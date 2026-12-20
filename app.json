@@ -1,4 +1,3 @@
-
 {
   "expo": {
     "name": "TutorHub",
@@ -59,7 +58,8 @@
           "locationWhenInUsePermission": "TutorHub uses your location to verify that you are near the tutoring session location when checking in."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      "expo-asset"
     ],
     "extra": {
       "eas": {

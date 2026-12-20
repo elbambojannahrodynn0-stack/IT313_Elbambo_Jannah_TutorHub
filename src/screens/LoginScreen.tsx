@@ -13,6 +13,8 @@ import {
   Alert,
 } from 'react-native';
 
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import FormField from '@/components/FormField';
@@ -76,15 +78,53 @@ export default function LoginScreen({ navigation }: Props) {
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
+        {/* Brand */}
         <View style={styles.header}>
-          <Text style={styles.logo}>TutorHub</Text>
+          <View style={styles.logoContainer}>
+            <MaterialCommunityIcons
+              name="school-outline"
+              size={55}
+              color="#29216F"
+            />
+            <MaterialCommunityIcons
+              name="book-open-variant"
+              size={43}
+              color="#7867E8"
+              style={styles.bookIcon}
+            />
+          </View>
+
+          <Text style={styles.logo}>
+            Tutor<Text style={styles.logoAccent}>Hub</Text>
+          </Text>
+
+          <Text style={styles.tagline}>
+            PEER TUTORING ON CAMPUS
+          </Text>
+
+          <View style={styles.illustration}>
+            <MaterialCommunityIcons
+              name="laptop"
+              size={85}
+              color="#7867E8"
+            />
+            <MaterialCommunityIcons
+              name="bookshelf"
+              size={48}
+              color="#29216F"
+            />
+          </View>
+
           <Text style={styles.title}>Welcome Back!</Text>
+
           <Text style={styles.subtitle}>
-            Sign in to find and book peer tutoring sessions.
+            Log in to your TutorHub account
           </Text>
         </View>
 
+        {/* Login Form */}
         <View style={styles.form}>
           <FormField
             label="Email Address"
@@ -116,7 +156,9 @@ export default function LoginScreen({ navigation }: Props) {
             {loading ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={styles.loginButtonText}>Login</Text>
+              <Text style={styles.loginButtonText}>
+                Log In
+              </Text>
             )}
           </Pressable>
 
@@ -127,13 +169,19 @@ export default function LoginScreen({ navigation }: Props) {
 
             <Pressable
               onPress={() => navigation.navigate('Register')}
+              disabled={loading}
+              hitSlop={8}
             >
               <Text style={styles.registerLink}>
-                Register
+                Sign Up
               </Text>
             </Pressable>
           </View>
         </View>
+
+        <Text style={styles.footer}>
+          Learn together. Grow together.
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -142,39 +190,79 @@ export default function LoginScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F5FA',
+    backgroundColor: '#F8F8FF',
   },
 
   content: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: 25,
+    paddingHorizontal: 25,
+    paddingVertical: 35,
   },
 
   header: {
     alignItems: 'center',
-    marginBottom: 35,
+    marginBottom: 30,
+  },
+
+  logoContainer: {
+    width: 95,
+    height: 85,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 5,
+  },
+
+  bookIcon: {
+    position: 'absolute',
+    bottom: -5,
   },
 
   logo: {
     color: '#191653',
-    fontSize: 32,
-    fontWeight: 'bold',
-    marginBottom: 25,
+    fontSize: 35,
+    fontWeight: '800',
+    letterSpacing: -1.2,
+  },
+
+  logoAccent: {
+    color: '#7867E8',
+  },
+
+  tagline: {
+    color: '#77739A',
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 2,
+    marginTop: 5,
+  },
+
+  illustration: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    height: 105,
+    width: '100%',
+    marginTop: 12,
+    marginBottom: 12,
+    backgroundColor: '#EFEDFF',
+    borderRadius: 22,
   },
 
   title: {
-    color: '#172554',
-    fontSize: 25,
-    fontWeight: 'bold',
+    color: '#191653',
+    fontSize: 27,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+    marginTop: 5,
   },
 
   subtitle: {
-    color: '#64748B',
+    color: '#77758F',
     fontSize: 14,
     textAlign: 'center',
-    marginTop: 10,
-    lineHeight: 21,
+    marginTop: 8,
   },
 
   form: {
@@ -182,17 +270,27 @@ const styles = StyleSheet.create({
   },
 
   loginButton: {
-    backgroundColor: '#191653',
-    paddingVertical: 15,
-    borderRadius: 10,
+    backgroundColor: '#30268D',
+    paddingVertical: 16,
+    borderRadius: 15,
     alignItems: 'center',
-    marginTop: 5,
+    justifyContent: 'center',
+    marginTop: 12,
+    shadowColor: '#30268D',
+    shadowOffset: {
+      width: 0,
+      height: 5,
+    },
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+    elevation: 4,
   },
 
   loginButtonText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
 
   disabledButton: {
@@ -208,17 +306,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 25,
-    gap: 5,
+    gap: 6,
   },
 
   registerText: {
-    color: '#64748B',
+    color: '#77758F',
     fontSize: 13,
   },
 
   registerLink: {
-    color: '#191653',
+    color: '#6554D9',
     fontSize: 13,
-    fontWeight: 'bold',
+    fontWeight: '800',
+  },
+
+  footer: {
+    color: '#A09DB9',
+    fontSize: 11,
+    textAlign: 'center',
+    marginTop: 35,
+    letterSpacing: 0.5,
   },
 });

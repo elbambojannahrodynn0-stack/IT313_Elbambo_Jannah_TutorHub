@@ -48,13 +48,14 @@ export default function FormField({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#94A3B8"
+        placeholderTextColor="#A5A2BC"
         keyboardType={keyboardType}
         multiline={multiline}
         secureTextEntry={secureTextEntry}
         textAlignVertical={multiline ? 'top' : 'center'}
         autoCapitalize="none"
         autoCorrect={false}
+        selectionColor="#7867E8"
       />
 
       {error ? (
@@ -71,39 +72,43 @@ export default function FormField({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 18,
+    marginBottom: 19,
   },
 
   label: {
-    color: '#172554',
-    fontSize: 14,
-    fontWeight: '600',
-    marginBottom: 8,
+    color: '#29216F',
+    fontSize: 13,
+    fontWeight: '700',
+    marginBottom: 9,
+    letterSpacing: 0.2,
   },
 
   input: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
+    borderColor: '#E2E0F0',
+    borderRadius: 13,
+    paddingHorizontal: 16,
+    paddingVertical: 15,
     fontSize: 14,
-    color: '#172554',
+    color: '#29216F',
+    minHeight: 52,
   },
 
   multilineInput: {
     minHeight: 100,
-    paddingTop: 12,
+    paddingTop: 14,
   },
 
   inputError: {
     borderColor: '#DC2626',
+    borderWidth: 1.3,
   },
 
   errorText: {
     color: '#DC2626',
     fontSize: 12,
     marginTop: 6,
+    fontWeight: '500',
   },
 });
