@@ -258,56 +258,74 @@ The updated implementation was checked using TypeScript and the automated test s
 
 TutorHub uses Expo Application Services (EAS) to generate Android application builds.
 
-Latest Android Preview APK:
+Latest Android Preview APK
 
-[Download or install TutorHub Preview APK](https://expo.dev/accounts/rodynn/projects/tutorhub/builds/eec8f56b-0d20-44c9-b4b2-b866c6017f4f)
+https://expo.dev/accounts/rodynn/projects/tutorhub/builds/a32cbac6-5ecf-4609-a951-697a3bffcfd5
 
-Build Information:
+Build Information
 
-Platform: Android
+Item
 
-Build Profile: Preview
+Details
 
-Build Status: Successfully completed
+Platform
 
-Latest Commit: 9d78571
+Android
 
-To generate a new preview APK, run:
+Build Profile
+
+Preview
+
+Build Status
+
+Successfully completed
+
+Build ID
+
+a32cbac6-5ecf-4609-a951-697a3bffcfd5
+
+Installation
+
+Successfully installed and tested on Pixel_6a emulator
+
+Generate a New Preview APK
+
+To generate another Android preview build, run:
 
 npx eas-cli@latest build --platform android --profile preview
 
 ## 15. Project Structure
 
-```text
 IT313_Elbambo_Jannah_TutorHub/
-â”œâ”€â”€ assets/
-â”‚   â””â”€â”€ screenshots/
-â”‚       â”œâ”€â”€ login.png
-â”‚       â”œâ”€â”€ sessions.png
-â”‚       â”œâ”€â”€ book-session.png
-â”‚       â””â”€â”€ my-bookings.png
-â”œâ”€â”€ src/
-â”‚   â”œâ”€â”€ components/
-â”‚   â”œâ”€â”€ context/
-â”‚   â”œâ”€â”€ data/
-â”‚   â”œâ”€â”€ hooks/
-â”‚   â”œâ”€â”€ navigation/
-â”‚   â”œâ”€â”€ screens/
-â”‚   â”œâ”€â”€ services/
-â”‚   â”œâ”€â”€ store/
-â”‚   â”œâ”€â”€ types/
-â”‚   â””â”€â”€ utils/
-â”œâ”€â”€ supabase/
-â”‚   â””â”€â”€ schema.sql
-â”œâ”€â”€ .env.example
-â”œâ”€â”€ app.json
-â”œâ”€â”€ eas.json
-â”œâ”€â”€ jest.config.js
-â”œâ”€â”€ package.json
-â”œâ”€â”€ package-lock.json
-â”œâ”€â”€ tsconfig.json
-â””â”€â”€ README.md
-```
+├── assets/
+│   └── screenshots/
+│       ├── login.png
+│       ├── sessions.png
+│       ├── session-details.png
+│       ├── book-session.png
+│       ├── my-bookings.png
+│       └── profile.png
+├── src/
+│   ├── components/
+│   ├── context/
+│   ├── data/
+│   ├── hooks/
+│   ├── navigation/
+│   ├── screens/
+│   ├── services/
+│   ├── store/
+│   ├── types/
+│   └── utils/
+├── supabase/
+│   └── schema.sql
+├── .env.example
+├── app.json
+├── eas.json
+├── jest.config.js
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+└── README.md
 
 ## 16. GitHub Repository
 
