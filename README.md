@@ -296,6 +296,9 @@ npx eas-cli@latest build --platform android --profile preview
 
 ## 15. Project Structure
 
+The following shows the main folder organization of the TutorHub project.
+
+```text
 IT313_Elbambo_Jannah_TutorHub/
 ├── assets/
 │   └── screenshots/
@@ -326,6 +329,7 @@ IT313_Elbambo_Jannah_TutorHub/
 ├── package-lock.json
 ├── tsconfig.json
 └── README.md
+```
 
 ## 16. GitHub Repository
 
