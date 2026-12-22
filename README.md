@@ -1,4 +1,4 @@
-﻿# TutorHub â€“ Campus Peer Tutoring App
+﻿# TutorHub Campus Peer Tutoring App
 
 ## 1. Project Description
 
